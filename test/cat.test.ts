@@ -195,5 +195,85 @@ describe("Success and Error outcomes from user story 3", () => {
         }, { ok: false, error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty" },),
     );
 
-    
+    test("Error outcome 2 - trying to add a medication with dosage < 0",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                return newRegistry.addMed("CAT-003", "Antibiotic", -1, "Taken with food");
+        }, { ok: false, error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty" },),
+    );
+
+    test("Error outcome 2 - trying to add a medication with no name",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                return newRegistry.addMed("CAT-003", "", 2, "Taken with food");
+        }, { ok: false, error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty" },),
+    );
+
+    test("Error outcome 2 - trying to add a medication with no instructions",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                return newRegistry.addMed("CAT-003", "", 2, "");
+        }, { ok: false, error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty" },),
+    );
+
+    test("Error outcome 3 - trying to add a medication for a cat which already has a medication with the same name added",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addMed("CAT-003", "Antibiotic", 2, "Taken with food");
+                return newRegistry.addMed("CAT-003", "Antibiotic", 3, "Taken before food")
+        }, { ok: false, error: "This medication is already prescribed for this cat" },),
+    );
+
+    test("Success outcome 1 - changing health status from healthy to monitor",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.changeStatus("CAT-003", "monitor");
+                return newRegistry.getCat("CAT-003");
+        }, { 
+            ok: true, 
+            value: {
+                id: "CAT-003",
+                name: "Mimi",
+                location: "first-floor-carpark",
+                healthstatus: "monitor",
+                medication: []
+        }},),
+    );
+
+    test("Success outcome 2 - Adding a medication to a cat",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+                return newRegistry.getCat("CAT-001");
+        }, { 
+            ok: true, 
+            value: {
+                id: "CAT-001",
+                name: "Ash",
+                location: "first-floor-carpark",
+                healthstatus: "healthy",
+                medication: [assertOk(makeMed("Antibiotic", 2, "Give with food"))]
+        }},),
+    );
+
+
+
 });

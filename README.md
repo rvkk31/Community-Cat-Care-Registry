@@ -79,7 +79,7 @@ As a new community cat caregiver who just took over responsibility for a colony 
 
 * Given a registry that does not contain a cat with the ID "CAT-999", when I try to update its health status or add a medication to it, then the operation reports an error and no cat in the registry is changed.
 
-* Given a medication with a dosage frequency of zero or fewer times per day, when I try to add the medication to a cat, then the operation reports an error and the medication is not added.
+* Given a medication with a dosage frequency of zero or fewer times per day, or the medication's name or instructions are absent, when I try to add the medication to a cat, then the operation reports an error and the medication is not added.
 
 * Given a cat that already has a medication named "Antibiotic" recorded, when I try to add another medication named "Antibiotic" to the same cat, then the operation reports an error and the duplicate medication is not added.
 
