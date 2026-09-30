@@ -316,6 +316,20 @@ describe("Success and Error outcomes from user story 3", () => {
          }],),
     );
 
+    test("Success outcome 4 - no cats are taking Probiotic",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+                newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
+                newRegistry.addMed("CAT-003", "Antibiotic", 1, "Give in the evening");
+                return prescribedMed(newRegistry.getAllCats(), "Probiotic");
+        },
+        [],),
+    );
+
     test("Success outcome 5 - changing one cats health status doesnt affect other cats in registry,",
         checkExpect(() => {
              const newRegistry: Registry = makeRegistry();
@@ -330,4 +344,96 @@ describe("Success and Error outcomes from user story 3", () => {
         ],),
     );
 });
+
+describe("Success and Error outcomes from user story 4", () => {
+    test("Error outcome 1 - asking for cats needing attention using an empty location",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.changeStatus("CAT-001", "monitor");
+                newRegistry.changeStatus("CAT-002", "needs-vet")
+                return catsNeedingAttention(newRegistry.getAllCats(), "");
+        }, { ok: false, error: "Location cannot be empty" },),
+    );
+
+    test("Success outcome 1 - viewing only cats in a registry that need attention at a location",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+                newRegistry.changeStatus("CAT-001", "monitor");
+                newRegistry.changeStatus("CAT-002", "needs-vet");
+                const catsAttention: Result<Cat[], string> = catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark");
+                if (catsAttention.ok === true) {
+                    return catsAttention.value;
+                }
+        }, [{id: "CAT-001", name: "Ash", location: "first-floor-carpark", healthstatus: "monitor", medication: []},
+            {id: "CAT-002", name: "Oyen", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []}]),
+    );
+
+    test("Success outcome 2 - all cats at a location are healthy",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+                const catsAttention: Result<Cat[], string> = catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark");
+                if (catsAttention.ok === true) {
+                    return catsAttention.value;
+                }
+        }, []),
+    );
+
+    test("Success outcome 3 - all cats need attention at a location",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+                newRegistry.changeStatus("CAT-001", "monitor");
+                newRegistry.changeStatus("CAT-002", "needs-vet");
+                newRegistry.changeStatus("CAT-003", "needs-vet");
+                const catsAttention: Result<Cat[], string> = catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark");
+                if (catsAttention.ok === true) {
+                    return catsAttention.value;
+                }
+        }, [{id: "CAT-001", name: "Ash", location: "first-floor-carpark", healthstatus: "monitor", medication: []},
+            {id: "CAT-002", name: "Oyen", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []},
+            {id: "CAT-003", name: "Mimi", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []}]),
+    );
+
+    test("Success outcome 4 - cats whose status changed from healthy is included",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+                newRegistry.changeStatus("CAT-001", "monitor");
+                newRegistry.changeStatus("CAT-002", "needs-vet");
+                catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark");
+                newRegistry.changeStatus("CAT-003", "needs-vet");
+                const catsAttention: Result<Cat[], string> = catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark");
+                if (catsAttention.ok === true) {
+                    return catsAttention.value;
+                }
+        }, [{id: "CAT-001", name: "Ash", location: "first-floor-carpark", healthstatus: "monitor", medication: []},
+            {id: "CAT-002", name: "Oyen", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []},
+            {id: "CAT-003", name: "Mimi", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []}]),
+    );
+
+
+
+
+
+
+
+
+})
 

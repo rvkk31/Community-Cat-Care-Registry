@@ -96,8 +96,6 @@ As a community cat caregiver, I want to aware of which cats in each of the locat
 
 * Given a location where every cat has a health status of either "monitor" or "needs-vet", when I ask for the cats needing attention, then I receive all of the cats at that location.
 
-* Given cats from several different locations, when I ask for the cats needing attention at one particular location, then cats from other locations are not included.
-
 * Given a cat whose status is changed from "healthy" to "monitor", when I ask again for cats needing attention at that cat's location, then that cat is included in the result.
 
 #### Error Criteria
