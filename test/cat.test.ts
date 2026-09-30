@@ -427,13 +427,38 @@ describe("Success and Error outcomes from user story 4", () => {
             {id: "CAT-002", name: "Oyen", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []},
             {id: "CAT-003", name: "Mimi", location: "first-floor-carpark", healthstatus: "needs-vet", medication: []}]),
     );
+})
 
+describe("Testing removeMed", () => {
+    test("Removing med when its not prescribed for a cat,",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+                newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+                newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
+                return newRegistry.removeMed("CAT-001", "Probiotic");
+        }, { ok: false, error: "There is no medication with this name prescribed for this cat" },),
+    );
 
+     test("Removing med when it is prescribed for a cat,",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+                newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+                newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
+                newRegistry.removeMed("CAT-001", "Antibiotic");
+                const getAsh: Result<Cat, string> = newRegistry.getCat("CAT-001");
+                if (getAsh.ok === true) {
+                    return getAsh.value;
+                }        
+        }, {id: "CAT-001", name: "Ash", location: "first-floor-carpark", healthstatus: "healthy",
+            medication: [assertOk(makeMed("Painkiller", 2, "with food"))]
+        }),
+    );
 
-
-
-
-
+    
 
 })
 
