@@ -23,6 +23,7 @@
     "start": "tsx src/start.ts"
   },
   "dependencies": {
+    "@ubccpsc/210-toolkit": "0.0.12",
     "chart.js": "4.5.1",
     "zod": "4.6.5"
   },
