@@ -16,7 +16,7 @@ import {
 //Error outcomes from User story 1
 describe("Success and Error outcomes from User Story 1", () => {
 	test(
-		"Testing the collection invariant - No duplicate cat-ids allowed in registry",
+		"Error outcome 1 - Testing the collection invariant - No duplicate cat-ids allowed in registry",
 		checkExpect(
 			() => {
 				const newRegistry: Registry = makeRegistry();
@@ -29,7 +29,7 @@ describe("Success and Error outcomes from User Story 1", () => {
 	);
 
 	test(
-		"Testing the collection invariant - Registry unchanged after trying to add duplicate id cat",
+		"Error outcome 1 - Testing the collection invariant - Registry unchanged after trying to add duplicate id cat",
 		checkExpect(() => {
 			const newRegistry: Registry = makeRegistry();
 			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
@@ -42,36 +42,8 @@ describe("Success and Error outcomes from User Story 1", () => {
 		]),
 	);
 
-	test(
-		"Testing the collection invariant - duplicate cats names with unique ids allowed",
-		checkExpect(
-			() => {
-				const newRegistry: Registry = makeRegistry();
-				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
-				return newRegistry.addCat("CAT-003", "Ash", "first-floor-carpark");
-			},
-			{ ok: true, value: undefined },
-		),
-	);
-
-	test(
-		"Adding 3 cats with valid id, name, location",
-		checkExpect(() => {
-			const newRegistry: Registry = makeRegistry();
-			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-			newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
-			newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
-			return newRegistry.getAllCats();
-		}, [
-			assertOk(makeCat("CAT-001", "Ash", "first-floor-carpark")),
-			assertOk(makeCat("CAT-002", "Oyen", "second-floor-carpark")),
-			assertOk(makeCat("CAT-003", "Mimi", "first-floor-carpark")),
-		]),
-	);
-
-	test(
-		"Registry will not accept cat with empty id - registry unchanged",
+    test(
+		"Error outcome 2 - Registry will not accept cat with empty id - registry unchanged",
 		checkExpect(() => {
 			const newRegistry: Registry = makeRegistry();
 			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
@@ -85,7 +57,7 @@ describe("Success and Error outcomes from User Story 1", () => {
 	);
 
 	test(
-		"Registry will not accept cat with empty name",
+		"Error outcome 2 - Registry will not accept cat with empty name",
 		checkExpect(
 			() => {
 				const newRegistry: Registry = makeRegistry();
@@ -98,7 +70,7 @@ describe("Success and Error outcomes from User Story 1", () => {
 	);
 
 	test(
-		"Registry will not accept cat with empty location",
+		"Error outcome 2 - Registry will not accept cat with empty location",
 		checkExpect(
 			() => {
 				const newRegistry: Registry = makeRegistry();
@@ -109,11 +81,39 @@ describe("Success and Error outcomes from User Story 1", () => {
 			{ ok: false, error: "id, name, and location cannot be empty" },
 		),
 	);
+
+	test(
+		"Success outcome 1 - Testing the collection invariant - duplicate cats names with unique ids allowed",
+		checkExpect(
+			() => {
+				const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				return newRegistry.addCat("CAT-003", "Ash", "first-floor-carpark");
+			},
+			{ ok: true, value: undefined },
+		),
+	);
+
+	test(
+		"Success outcome 2 - Adding 3 cats with valid id, name, location",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+			newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+			return newRegistry.getAllCats();
+		}, [
+			assertOk(makeCat("CAT-001", "Ash", "first-floor-carpark")),
+			assertOk(makeCat("CAT-002", "Oyen", "second-floor-carpark")),
+			assertOk(makeCat("CAT-003", "Mimi", "first-floor-carpark")),
+		]),
+	);
 });
 
 describe("Success and Error outcomes from user story 2", () => {
 	test(
-		"Trying to view a cat that does not exist in registry",
+		"Error outcome 1 - Trying to view a cat that does not exist in registry",
 		checkExpect(
 			() => {
 				const newRegistry: Registry = makeRegistry();
@@ -127,7 +127,7 @@ describe("Success and Error outcomes from user story 2", () => {
 	);
 
 	test(
-		"Viewing all cats in registry",
+		"Success outcome 1 - Viewing all cats in registry",
 		checkExpect(() => {
 			const newRegistry: Registry = makeRegistry();
 			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
@@ -142,7 +142,7 @@ describe("Success and Error outcomes from user story 2", () => {
 	);
 
 	test(
-		"Trying to view CAT-002, that exists in registry",
+		"Success outcome 2 - Trying to view CAT-002, that exists in registry",
 		checkExpect(
 			() => {
 				const newRegistry: Registry = makeRegistry();
@@ -156,7 +156,7 @@ describe("Success and Error outcomes from user story 2", () => {
 	);
 
 	test(
-		"Trying to view cats in a new registry gets back an empty array",
+		"Success outcome 3 - Trying to view cats in a new registry gets back an empty array",
 		checkExpect(() => {
 			const newRegistry: Registry = makeRegistry();
 			return newRegistry.getAllCats();
