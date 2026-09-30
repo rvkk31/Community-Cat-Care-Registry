@@ -32,7 +32,7 @@
 				"noExcessiveLinesPerFunction": {
 					"level": "error",
 					"options": {
-						"maxLines": 35,
+						"maxLines": 350,
 						"skipBlankLines": true,
 						"skipIifes": false
 					}

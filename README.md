@@ -1,9 +1,125 @@
-Community Cat Care Registry
+# Community Cat Care Registry
 
-This application is a Community Cat Care Registry designed to help people keep track of the community or stray cats they regularly care for. Users can add cats to the registry, view the cats currently in their care, update information such as a cat’s health status, and identify cats that may need extra attention.
-The application is mainly intended for community cat caregivers who may be looking after several cats at the same time. 
+This application is a Community Cat Care Registry designed to help people keep track of the community or stray cat colonies they regularly care for. Users can add cats to the registry, view the cats currently in their care, update information such as a cat’s health status, and identify cats that may need extra attention. The application is mainly intended for community cat caregivers who may be looking after several cats at the same time. 
 
 It can be difficult to remember the condition and status of every cat, especially when some need to be monitored more closely than others. This application keeps that information organized in one place and makes it easier for caregivers to notice which cats may need further care or a visit to the vet.
+
+## User Interview
+
+I interviewed a community cat caregiver in Singapore who looks after a colony of 23 cats in an industrial estate. The caregiver regularly feeds the cats, checks on their general condition, and keeps a closer eye on cats that appear sick, injured, or behave differently from usual.
+
+From the interview, I learned that one of the main challenges in caring for a large group of cats is keeping track of each cat’s condition over time. Some cats may need to be monitored for several days, while others may require medication or veterinary attention. Another challenge is that the usual caregiver may sometimes be unavailable because of work, travel, or other commitments, meaning that another caregiver may need to temporarily take over. In that situation, having one registry containing important information about each cat would make it much easier for another caregiver to understand which cats are being cared for, where they are usually found, and what medications are prescribed for each of them.
+
+Based on this, I decided that the application should store each cat’s name, usual location, health status, and any medications the cat is currently taking. Each medication will include its name, the number of times it should be given per day, and instructions for giving it. This would be especially useful when care is handed over to another person, since they would be able to see how a medication should be administered rather than relying on verbal instructions.
+
+Each cat will also have a unique registry ID so that its record can be clearly distinguished from other cats. This ID could be printed on a label attached to the cat’s collar, making it easier for caregivers to match a physical cat to its record in the registry. I also added a feature that allows caregivers to view only cats that currently need additional attention.
+
+
+## User Stories
+
+### Story 1: Register a community cat 
+
+#### Statement
+
+As a community cat caregiver, I want to compile information about the cats I take care of, so that I have an easy to access record of the cats being cared for.
+
+#### Success Criteria
+
+* Given an empty registry, when I want to add a cat with a unique registry ID, name, and usual location, then the cat is added to the registry with all of its information recorded.
+
+* Given a registry that already contains several cats, when I want to add another cat with a new registry ID, then the new cat is added without changing the existing cats' information.
+
+#### Error Criteria
+
+* Given a registry that already contains a cat with the ID "CAT-001", when I try to add another cat with the ID "CAT-001", then the operation reports an error and the second cat is not added.
+
+* Given a cat with an empty id, name, or location, when I try to add the cat to the registry, then the operation reports an error and the registry remains unchanged.
+
+
+### Story 2: View registered cats
+
+#### Statement
+
+As a new community cat caregiver who just took over responsibility for a colony of cats, I want to view the cats in the registry and their recorded information, so that I can understand which cats are currently being cared for.
+
+#### Success Criteria
+
+* Given a registry containing three cats, when I ask to view information about all cats currently being cared for, then I get information about all the three cats.
+
+* When I create a new registry and ask to view the cats in the registry, I receive an empty collection.
+
+* Given a registry containing a cat with the ID "CAT-002", when I look up "CAT-002", then I receive the information belonging to that cat.
+
+#### Error Criteria
+
+* Given a registry that does not contain a cat with the ID "CAT-999", when I try to look up "CAT-999", then the operation reports an error rather than returning a different cat.
+
+
+### Story 3: Update a cat's care information
+
+#### Statement
+
+* As a community cat caregiver, I want to be able to update a cat's health status and medication information, so that the registry reflects the cat's current care needs.
+
+#### Success Criteria
+
+* Given a cat whose health status is "healthy", when I ask to change its status to "monitor", then its recorded health status becomes "monitor".
+
+* Given a cat with no medications recorded, when I ask to add a medication with the name "Antibiotic", a dosage frequency of two times per day, and instructions "Give with food", then that medication name with its dosage and instructions is recorded for the cat.
+
+* Given a cat that already has one medication recorded, when I ask to add a different medication, then both medications are recorded for that cat.
+
+* Given a medication recorded for a cat, when I ask view the cat's information, then I can see the medication name, number of times it should be given per day, and the instructions.
+
+* Given a medication "Antibiotic", when I ask which cats are taking 'Antibiotic', then I get information of only the cats in the registry which are prescribed 'Antibiotic'.
+
+* Given several cats in the registry, when I update the health status or medication information of one cat, then the information belonging to the other cats remains unchanged.
+
+#### Error Criteria
+
+* Given a registry that does not contain a cat with the ID "CAT-999", when I try to update its health status or add a medication to it, then the operation reports an error and no cat in the registry is changed.
+
+* Given a medication with a dosage frequency of zero or fewer times per day, when I try to add the medication to a cat, then the operation reports an error and the medication is not added.
+
+* Given a cat that already has a medication named "Antibiotic" recorded, when I try to add another medication named "Antibiotic" to the same cat, then the operation reports an error and the duplicate medication is not added.
+
+
+### Story 4: Find cats needing attention
+
+#### Statement
+
+As a community cat caregiver, I want to aware of which cats in each of the locations need additional attention, so that I can quickly identify cats that should be monitored more closely or taken to a vet.
+
+#### Success Criteria
+
+* Given a location containing one "healthy" cat, one "monitor" cat, and one "needs-vet" cat, when I ask for the cats at that location needing attention, then I receive exactly the "monitor" cat and the "needs-vet" cat.
+
+* Given a location where every cat has a health status of "healthy", when I ask for the cats needing attention, then I receive an empty collection.
+
+* Given a location where every cat has a health status of either "monitor" or "needs-vet", when I ask for the cats needing attention, then I receive all of the cats at that location.
+
+* Given cats from several different locations, when I ask for the cats needing attention at one particular location, then cats from other locations are not included.
+
+* Given a cat whose status is changed from "healthy" to "monitor", when I ask again for cats needing attention at that cat's location, then that cat is included in the result.
+
+#### Error Criteria
+
+* Given a registry of cats, when I ask for cats needing attention using an empty location, then the operation reports an error rather than searching with an invalid location.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
