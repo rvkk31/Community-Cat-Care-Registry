@@ -2,7 +2,7 @@
 
 This application is a Community Cat Care Registry designed to help people keep track of the community or stray cat colonies they regularly care for. Users can add cats to the registry, view the cats currently in their care, update information such as a cat’s health status, and identify cats that may need extra attention. The application is mainly intended for community cat caregivers who may be looking after several cats at the same time. 
 
-It can be difficult to remember the condition and status of every cat, especially when some need to be monitored more closely than others. This application keeps that information organized in one place and makes it easier for caregivers to notice which cats may need further care or a visit to the vet.
+It can be difficult to remember the condition and status of every cat, especially when some need to be monitored more closely than others. This application keeps that information organized in one place and makes it easier for caregivers to notice which cats may need further care or a visit to the vet. 
 
 ## User Interview
 
