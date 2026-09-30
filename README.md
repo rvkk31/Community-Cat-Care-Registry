@@ -67,9 +67,7 @@ As a new community cat caregiver who just took over responsibility for a colony 
 
 * Given a cat with no medications recorded, when I ask to add a medication with the name "Antibiotic", a dosage frequency of two times per day, and instructions "Give with food", then that medication name with its dosage and instructions is recorded for the cat.
 
-* Given a cat that already has one medication recorded, when I ask to add a different medication, then both medications are recorded for that cat.
-
-* Given a medication recorded for a cat, when I ask view the cat's information, then I can see the medication name, number of times it should be given per day, and the instructions.
+* Given a cat that already has one medication recorded, when I ask to add a different medication, then both medications are recorded for that cat and I can see them being recorded in the cats information.
 
 * Given a medication "Antibiotic", when I ask which cats are taking 'Antibiotic', then I get information of only the cats in the registry which are prescribed 'Antibiotic'.
 

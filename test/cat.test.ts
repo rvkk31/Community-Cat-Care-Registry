@@ -274,6 +274,60 @@ describe("Success and Error outcomes from user story 3", () => {
         }},),
     );
 
+    test("Success outcome 3 - Adding two medications to a cat",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+                newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
+                return newRegistry.getCat("CAT-001");
+        }, { 
+            ok: true, 
+            value: {
+                id: "CAT-001",
+                name: "Ash",
+                location: "first-floor-carpark",
+                healthstatus: "healthy",
+                medication: [assertOk(makeMed("Antibiotic", 2, "Give with food")),
+                    assertOk(makeMed("Pain-killer", 1, "Give in the morning"))
+                ]
+        }},),
+    );
 
+    test("Success outcome 4 - viewing which cats are taking Antibiotic",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+                newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
+                newRegistry.addMed("CAT-003", "Antibiotic", 1, "Give in the evening");
+                return prescribedMed(newRegistry.getAllCats(), "Antibiotic");
+        },
+        [{id: "CAT-001", name: "Ash", location: "first-floor-carpark", healthstatus: "healthy", 
+            medication: [assertOk(makeMed("Antibiotic", 2, "Give with food")),
+                    assertOk(makeMed("Pain-killer", 1, "Give in the morning"))
+                ]},
+         {id: "CAT-003", name: "Mimi", location: "first-floor-carpark", healthstatus: "healthy",
+            medication: [assertOk(makeMed("Antibiotic", 1, "Give in the evening"))]
+         }],),
+    );
 
+    test("Success outcome 5 - changing one cats health status doesnt affect other cats in registry,",
+        checkExpect(() => {
+             const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+                newRegistry.changeStatus("CAT-002", "monitor");
+                return newRegistry.getAllCats();
+        }, [assertOk(makeCat("CAT-001", "Ash", "first-floor-carpark")),
+            {id: "CAT-002", name: "Oyen", location: "second-floor-carpark", healthstatus: "monitor", medication: []},
+            assertOk(makeCat("CAT-003", "Mimi", "first-floor-carpark"))
+        ],),
+    );
 });
+
