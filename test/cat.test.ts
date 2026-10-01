@@ -553,9 +553,54 @@ describe("Testing removeMed", () => {
 			},
 		),
 	);
+
+    test(
+		"Removing med for non-existent cat,",
+		checkExpect(
+			() => {
+				const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+				newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+				newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
+				return newRegistry.removeMed("CAT-099", "Antibiotic");
+			},
+			{ ok: false, error: "Cat with this id does not exist in the registry" },
+		),
+	);
 });
 
-describe("Some edge cases tests", () => {
+describe("Testing changeLocation", () => {
+    test("Empty location gives an error",
+        checkExpect(() => {
+             const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+                return newRegistry.changeLocation("CAT-001" , "");
+        }, { ok: false, error: "Location cannot be empty" },),
+    );
+
+    test("Changing location for non existent cat",
+        checkExpect(() => {
+             const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+                return newRegistry.changeLocation("CAT-099" , "second-floor-carpark");
+        }, { ok: false, error: "Cat with this id does not exist in the registry" },),
+    );
+
+    test("Changing location for cat in registry",
+        checkExpect(() => {
+             const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+                newRegistry.changeLocation("CAT-001" , "second-floor-carpark");
+                return assertOk(newRegistry.getCat("CAT-001")).location
+        }, "second-floor-carpark",),
+    );
+})
+
+describe("Mutation related test", () => {
     test("Mutating information of a cat from getallcats function does not change the information of the cat in registry",
         checkExpect(() => {
             const newRegistry: Registry = makeRegistry();
@@ -591,5 +636,20 @@ describe("Some edge cases tests", () => {
                 allCatsAntibiotic[0].medication[0].dosage = 3;
                 return assertOk(newRegistry.getCat("CAT-001")).medication[0].dosage;
         }, 2),
+    );
+
+    test("Mutating information of a cat from catsNeedingAttention function does not change the information of the cat in registry",
+        checkExpect(() => {
+            const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+			newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+			newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+			newRegistry.changeStatus("CAT-001", "monitor");
+			newRegistry.changeStatus("CAT-002", "needs-vet");
+			const catsAttention: Cat[] = assertOk(catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark"));
+            catsAttention[0].name = "Cooper";
+            return assertOk(newRegistry.getCat("CAT-001")).name
+        }, "Ash"),
     );
 })

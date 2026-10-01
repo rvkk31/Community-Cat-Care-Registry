@@ -270,7 +270,6 @@ export function catsNeedingAttention(catList: Cat[], location: string): Result<C
 	if (location === "") {
 		return { ok: false, error: "Location cannot be empty" };
 	}
-
 	const newArray: Cat[] = [];
 	for (const cat of catList) {
 		if (cat.location === location) {
@@ -279,7 +278,6 @@ export function catsNeedingAttention(catList: Cat[], location: string): Result<C
 			}
 		}
 	}
-
 	const newArrayTransformed: Cat[] = newArray.map((cat: Cat) => {
 		return {
 			id: cat.id,
@@ -289,7 +287,6 @@ export function catsNeedingAttention(catList: Cat[], location: string): Result<C
 			medication: cat.medication,
 		};
 	});
-
 	return {
 		ok: true,
 		value: newArrayTransformed,
