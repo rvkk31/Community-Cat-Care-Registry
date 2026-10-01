@@ -11,7 +11,7 @@ import {
 	prescribedMed,
 	type Registry,
 	type Status,
-} from "../src/cat";
+} from "../src/cat"; 
 
 //Error outcomes from User story 1
 describe("Success and Error outcomes from User Story 1", () => {
