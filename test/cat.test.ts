@@ -688,7 +688,7 @@ describe("Directly testing makeCat and makeMed", () => {
 	);
 
 	test(
-		"Testing makeCat with empty instructions",
+		"Testing makeCat with empty location",
 		checkExpect(() => makeCat("CAT-001", "Ash", ""), { ok: false, error: "id, name, and location cannot be empty" }),
 	);
 
