@@ -32,7 +32,20 @@ describe("Success and Error outcomes from User Story 1", () => {
 	);
 
 	test(
-		"Error outcome 2 - Registry will not accept cat with empty id - registry unchanged",
+		"Error outcome 2 - Registry will not accept cat with empty id",
+		checkExpect(
+			() => {
+				const newRegistry: Registry = makeRegistry();
+				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+				newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+				return newRegistry.addCat("", "Mimi", "first-floor-carpark");
+			},
+			{ ok: false, error: "id, name, and location cannot be empty" },
+		),
+	);
+
+	test(
+		"Error outcome 2 - Registry unchanged after trying to add cat with empty id",
 		checkExpect(() => {
 			const newRegistry: Registry = makeRegistry();
 			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
@@ -654,5 +667,52 @@ describe("Mutation related test", () => {
 			catsAttention[0].name = "Cooper";
 			return assertOk(newRegistry.getCat("CAT-001")).name;
 		}, "Ash"),
+	);
+});
+
+describe("Directly testing makeCat and makeMed", () => {
+	test(
+		"Testing makeCat with empty id",
+		checkExpect(() => makeCat("", "Ash", "first-floor-carpark"), {
+			ok: false,
+			error: "id, name, and location cannot be empty",
+		}),
+	);
+
+	test(
+		"Testing makeCat with empty name",
+		checkExpect(() => makeCat("CAT-001", "", "first-floor-carpark"), {
+			ok: false,
+			error: "id, name, and location cannot be empty",
+		}),
+	);
+
+	test(
+		"Testing makeCat with empty instructions",
+		checkExpect(() => makeCat("CAT-001", "Ash", ""), { ok: false, error: "id, name, and location cannot be empty" }),
+	);
+
+	test(
+		"Testing makeMed with empty name",
+		checkExpect(() => makeMed("", 2, "with food"), {
+			ok: false,
+			error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		}),
+	);
+
+	test(
+		"Testing makeMed with 0 dosage",
+		checkExpect(() => makeMed("Antibiotic", 0, "with food"), {
+			ok: false,
+			error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		}),
+	);
+
+	test(
+		"Testing makeMed with empty instructions",
+		checkExpect(() => makeMed("Antibiotic", 2, ""), {
+			ok: false,
+			error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		}),
 	);
 });
