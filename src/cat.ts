@@ -259,7 +259,7 @@ export function prescribedMed(catList: Cat[], medName: string): Cat[] {
 
 /**
  * Shows which cats in the cat registry at a given location need
- * attention (healthStatus is "monitor" or "need-vet")
+ * attention (healthStatus is "monitor" or "needs-vet")
  *
  * @param {Cat[]} catList a list of cats
  * @param {string} location the location to search
