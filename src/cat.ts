@@ -229,7 +229,8 @@ export function makeRegistry(): Registry {
 }
 
 /**
- * Shows which cats in the cat registry are prescribed a given medication
+ * Shows which cats in the cat registry are prescribed a given medication.We can trust this function
+ * satisfies the invariants of makeRegistry, makeMed, and makeCat
  *
  * @param {Cat[]} catList a list of cats
  * @param {string} medName the name of the medication to search for
@@ -259,7 +260,8 @@ export function prescribedMed(catList: Cat[], medName: string): Cat[] {
 
 /**
  * Shows which cats in the cat registry at a given location need
- * attention (healthStatus is "monitor" or "needs-vet")
+ * attention (healthStatus is "monitor" or "needs-vet"). We can trust this function
+ * satisfies the invariants of makeRegistry, makeMed, and makeCat
  *
  * @param {Cat[]} catList a list of cats
  * @param {string} location the location to search
