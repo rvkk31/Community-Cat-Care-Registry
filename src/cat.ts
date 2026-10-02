@@ -237,15 +237,15 @@ export function makeRegistry(): Registry {
  * @returns {Cat[]} returns a list of cats prescribed medName. returns empty array if no cats are prescribed medName
  */
 export function prescribedMed(catList: Cat[], medName: string): Cat[] {
-	const newArray: Cat[] = [];
-	for (const cat of catList) {
-		const meds: Med[] = cat.medication;
-		const medNames: string[] = meds.map((med: Med) => med.name);
-		if (medNames.includes(medName)) {
-			newArray.push(cat);
+	const catsTakingMed: Cat[] = catList.filter((cat: Cat) => {
+		for (const med of cat.medication) {
+			if (med.name === medName) {
+				return cat;
+			}
 		}
-	}
-	return newArray.map((cat: Cat) => {
+	});
+
+	return catsTakingMed.map((cat: Cat) => {
 		return {
 			id: cat.id,
 			name: cat.name,
@@ -270,15 +270,12 @@ export function catsNeedingAttention(catList: Cat[], location: string): Result<C
 	if (location === "") {
 		return { ok: false, error: "Location cannot be empty" };
 	}
-	const newArray: Cat[] = [];
-	for (const cat of catList) {
-		if (cat.location === location) {
-			if (cat.healthstatus === "monitor" || cat.healthstatus === "needs-vet") {
-				newArray.push(cat);
-			}
-		}
-	}
-	const newArrayTransformed: Cat[] = newArray.map((cat: Cat) => {
+	const catsAtLocation: Cat[] = catList.filter((cat: Cat) => cat.location === location);
+	const catsAttentionLocation: Cat[] = catsAtLocation.filter(
+		(cat: Cat) => cat.healthstatus === "monitor" || cat.healthstatus === "needs-vet",
+	);
+
+	const newArrayTransformed: Cat[] = catsAttentionLocation.map((cat: Cat) => {
 		return {
 			id: cat.id,
 			name: cat.name,

@@ -11,7 +11,7 @@ import {
 	prescribedMed,
 	type Registry,
 	type Status,
-} from "../src/cat"; 
+} from "../src/cat";
 
 //Error outcomes from User story 1
 describe("Success and Error outcomes from User Story 1", () => {
@@ -554,7 +554,7 @@ describe("Testing removeMed", () => {
 		),
 	);
 
-    test(
+	test(
 		"Removing med for non-existent cat,",
 		checkExpect(
 			() => {
@@ -571,76 +571,89 @@ describe("Testing removeMed", () => {
 });
 
 describe("Testing changeLocation", () => {
-    test("Empty location gives an error",
-        checkExpect(() => {
-             const newRegistry: Registry = makeRegistry();
+	test(
+		"Empty location gives an error",
+		checkExpect(
+			() => {
+				const newRegistry: Registry = makeRegistry();
 				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
-                return newRegistry.changeLocation("CAT-001" , "");
-        }, { ok: false, error: "Location cannot be empty" },),
-    );
+				return newRegistry.changeLocation("CAT-001", "");
+			},
+			{ ok: false, error: "Location cannot be empty" },
+		),
+	);
 
-    test("Changing location for non existent cat",
-        checkExpect(() => {
-             const newRegistry: Registry = makeRegistry();
+	test(
+		"Changing location for non existent cat",
+		checkExpect(
+			() => {
+				const newRegistry: Registry = makeRegistry();
 				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
-                return newRegistry.changeLocation("CAT-099" , "second-floor-carpark");
-        }, { ok: false, error: "Cat with this id does not exist in the registry" },),
-    );
+				return newRegistry.changeLocation("CAT-099", "second-floor-carpark");
+			},
+			{ ok: false, error: "Cat with this id does not exist in the registry" },
+		),
+	);
 
-    test("Changing location for cat in registry",
-        checkExpect(() => {
-             const newRegistry: Registry = makeRegistry();
-				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
-                newRegistry.changeLocation("CAT-001" , "second-floor-carpark");
-                return assertOk(newRegistry.getCat("CAT-001")).location
-        }, "second-floor-carpark",),
-    );
-})
+	test(
+		"Changing location for cat in registry",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+			newRegistry.changeLocation("CAT-001", "second-floor-carpark");
+			return assertOk(newRegistry.getCat("CAT-001")).location;
+		}, "second-floor-carpark"),
+	);
+});
 
 describe("Mutation related test", () => {
-    test("Mutating information of a cat from getallcats function does not change the information of the cat in registry",
-        checkExpect(() => {
-            const newRegistry: Registry = makeRegistry();
-				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
-                const allCats: Cat[] = newRegistry.getAllCats();
-                allCats[0].name = "Cooper";
-                return assertOk(newRegistry.getCat("CAT-001")).name
-        }, "Ash"),
-    );
+	test(
+		"Mutating information of a cat from getallcats function does not change the information of the cat in registry",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+			const allCats: Cat[] = newRegistry.getAllCats();
+			allCats[0].name = "Cooper";
+			return assertOk(newRegistry.getCat("CAT-001")).name;
+		}, "Ash"),
+	);
 
-    test("Mutating information of a cat from getcat function does not change the information of the cat in registry",
-        checkExpect(() => {
-            const newRegistry: Registry = makeRegistry();
-				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
-                const allCats: Cat[] = newRegistry.getAllCats();
-                allCats[0].id = "CAT-099";
-                return assertOk(newRegistry.getCat("CAT-001")).id
-        }, "CAT-001"),
-    );
+	test(
+		"Mutating information of a cat from getcat function does not change the information of the cat in registry",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+			const allCats: Cat[] = newRegistry.getAllCats();
+			allCats[0].id = "CAT-099";
+			return assertOk(newRegistry.getCat("CAT-001")).id;
+		}, "CAT-001"),
+	);
 
-    test("Mutating medication information of a cat from prescribed med function does not change the medication information of the cat in registry",
-        checkExpect(() => {
-            const newRegistry: Registry = makeRegistry();
-				newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-				newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
-                newRegistry.addMed("CAT-001", "Antibiotic", 2, "give with food");
-                newRegistry.addMed("CAT-001", "Painkiller", 1, "give with food");
-                newRegistry.addMed("CAT-002", "Antibiotic", 1, "give with food");
+	test(
+		"Mutating medication information of a cat from prescribed med function does not change the medication information of the cat in registry",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+			newRegistry.addMed("CAT-001", "Antibiotic", 2, "give with food");
+			newRegistry.addMed("CAT-001", "Painkiller", 1, "give with food");
+			newRegistry.addMed("CAT-002", "Antibiotic", 1, "give with food");
 
-                const allCatsAntibiotic: Cat[] = prescribedMed(newRegistry.getAllCats(), "Antibiotic");
-                allCatsAntibiotic[0].medication[0].dosage = 3;
-                return assertOk(newRegistry.getCat("CAT-001")).medication[0].dosage;
-        }, 2),
-    );
+			const allCatsAntibiotic: Cat[] = prescribedMed(newRegistry.getAllCats(), "Antibiotic");
+			allCatsAntibiotic[0].medication[0].dosage = 3;
+			return assertOk(newRegistry.getCat("CAT-001")).medication[0].dosage;
+		}, 2),
+	);
 
-    test("Mutating information of a cat from catsNeedingAttention function does not change the information of the cat in registry",
-        checkExpect(() => {
-            const newRegistry: Registry = makeRegistry();
+	test(
+		"Mutating information of a cat from catsNeedingAttention function does not change the information of the cat in registry",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
 			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
 			newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
@@ -648,8 +661,8 @@ describe("Mutation related test", () => {
 			newRegistry.changeStatus("CAT-001", "monitor");
 			newRegistry.changeStatus("CAT-002", "needs-vet");
 			const catsAttention: Cat[] = assertOk(catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark"));
-            catsAttention[0].name = "Cooper";
-            return assertOk(newRegistry.getCat("CAT-001")).name
-        }, "Ash"),
-    );
-})
+			catsAttention[0].name = "Cooper";
+			return assertOk(newRegistry.getCat("CAT-001")).name;
+		}, "Ash"),
+	);
+});
