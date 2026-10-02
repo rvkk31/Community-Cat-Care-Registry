@@ -240,9 +240,10 @@ export function prescribedMed(catList: Cat[], medName: string): Cat[] {
 	const catsTakingMed: Cat[] = catList.filter((cat: Cat) => {
 		for (const med of cat.medication) {
 			if (med.name === medName) {
-				return cat;
+				return true;
 			}
 		}
+		return false;
 	});
 
 	return catsTakingMed.map((cat: Cat) => {
