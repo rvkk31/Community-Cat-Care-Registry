@@ -1,18 +1,7 @@
 import { assert } from "node:console";
 import { type Result } from "@ubccpsc/210-toolkit/core";
 import { assertOk, checkError, checkExpect, describe, test } from "@ubccpsc/210-toolkit/testing";
-import {
-	type Cat,
-	catsNeedingAttention,
-	type Med,
-	makeCat,
-	makeMed,
-	makeRegistry,
-	prescribedMed,
-	type Registry,
-	type Status,
-} from "../src/cat";
-
+import { type Cat, type Med, makeCat, makeMed, makeRegistry, type Registry, type Status } from "../src/cat";
 
 describe("Success and Error outcomes from User Story 1", () => {
 	test(
@@ -350,7 +339,7 @@ describe("Success and Error outcomes from user story 3", () => {
 			newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
 			newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
 			newRegistry.addMed("CAT-003", "Antibiotic", 1, "Give in the evening");
-			return prescribedMed(newRegistry.getAllCats(), "Antibiotic");
+			return newRegistry.prescribedMed("Antibiotic");
 		}, [
 			{
 				id: "CAT-001",
@@ -382,7 +371,7 @@ describe("Success and Error outcomes from user story 3", () => {
 			newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
 			newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
 			newRegistry.addMed("CAT-003", "Antibiotic", 1, "Give in the evening");
-			return prescribedMed(newRegistry.getAllCats(), "Probiotic");
+			return newRegistry.prescribedMed("Probiotic");
 		}, []),
 	);
 
@@ -414,7 +403,7 @@ describe("Success and Error outcomes from user story 4", () => {
 				newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 				newRegistry.changeStatus("CAT-001", "monitor");
 				newRegistry.changeStatus("CAT-002", "needs-vet");
-				return catsNeedingAttention(newRegistry.getAllCats(), "");
+				return newRegistry.catsNeedingAttention("");
 			},
 			{ ok: false, error: "Location cannot be empty" },
 		),
@@ -430,10 +419,7 @@ describe("Success and Error outcomes from user story 4", () => {
 			newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
 			newRegistry.changeStatus("CAT-001", "monitor");
 			newRegistry.changeStatus("CAT-002", "needs-vet");
-			const catsAttention: Result<Cat[], string> = catsNeedingAttention(
-				newRegistry.getAllCats(),
-				"first-floor-carpark",
-			);
+			const catsAttention: Result<Cat[], string> = newRegistry.catsNeedingAttention("first-floor-carpark");
 			if (catsAttention.ok === true) {
 				return catsAttention.value;
 			}
@@ -451,10 +437,7 @@ describe("Success and Error outcomes from user story 4", () => {
 			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
 			newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 			newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
-			const catsAttention: Result<Cat[], string> = catsNeedingAttention(
-				newRegistry.getAllCats(),
-				"first-floor-carpark",
-			);
+			const catsAttention: Result<Cat[], string> = newRegistry.catsNeedingAttention("first-floor-carpark");
 			if (catsAttention.ok === true) {
 				return catsAttention.value;
 			}
@@ -472,10 +455,7 @@ describe("Success and Error outcomes from user story 4", () => {
 			newRegistry.changeStatus("CAT-001", "monitor");
 			newRegistry.changeStatus("CAT-002", "needs-vet");
 			newRegistry.changeStatus("CAT-003", "needs-vet");
-			const catsAttention: Result<Cat[], string> = catsNeedingAttention(
-				newRegistry.getAllCats(),
-				"first-floor-carpark",
-			);
+			const catsAttention: Result<Cat[], string> = newRegistry.catsNeedingAttention("first-floor-carpark");
 			if (catsAttention.ok === true) {
 				return catsAttention.value;
 			}
@@ -496,12 +476,9 @@ describe("Success and Error outcomes from user story 4", () => {
 			newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
 			newRegistry.changeStatus("CAT-001", "monitor");
 			newRegistry.changeStatus("CAT-002", "needs-vet");
-			catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark");
+			newRegistry.catsNeedingAttention("first-floor-carpark");
 			newRegistry.changeStatus("CAT-003", "needs-vet");
-			const catsAttention: Result<Cat[], string> = catsNeedingAttention(
-				newRegistry.getAllCats(),
-				"first-floor-carpark",
-			);
+			const catsAttention: Result<Cat[], string> = newRegistry.catsNeedingAttention("first-floor-carpark");
 			if (catsAttention.ok === true) {
 				return catsAttention.value;
 			}
@@ -607,6 +584,19 @@ describe("Testing changeLocation", () => {
 			return assertOk(newRegistry.getCat("CAT-001")).location;
 		}, "second-floor-carpark"),
 	);
+
+	test(
+		"Changing location for cat in registry - changing medication info does not affect cat in registry",
+		checkExpect(() => {
+			const newRegistry: Registry = makeRegistry();
+			newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+			newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+			newRegistry.changeLocation("CAT-001", "second-floor-carpark");
+			newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+			assertOk(newRegistry.getCat("CAT-001")).medication[0].dosage = 3;
+			return assertOk(newRegistry.getCat("CAT-001")).medication[0].dosage;
+		}, 2),
+	);
 });
 
 describe("Mutation related test", () => {
@@ -644,7 +634,7 @@ describe("Mutation related test", () => {
 			newRegistry.addMed("CAT-001", "Painkiller", 1, "give with food");
 			newRegistry.addMed("CAT-002", "Antibiotic", 1, "give with food");
 
-			const allCatsAntibiotic: Cat[] = prescribedMed(newRegistry.getAllCats(), "Antibiotic");
+			const allCatsAntibiotic: Cat[] = newRegistry.prescribedMed("Antibiotic");
 			allCatsAntibiotic[0].medication[0].dosage = 3;
 			return assertOk(newRegistry.getCat("CAT-001")).medication[0].dosage;
 		}, 2),
@@ -660,7 +650,7 @@ describe("Mutation related test", () => {
 			newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
 			newRegistry.changeStatus("CAT-001", "monitor");
 			newRegistry.changeStatus("CAT-002", "needs-vet");
-			const catsAttention: Cat[] = assertOk(catsNeedingAttention(newRegistry.getAllCats(), "first-floor-carpark"));
+			const catsAttention: Cat[] = assertOk(newRegistry.catsNeedingAttention("first-floor-carpark"));
 			catsAttention[0].name = "Cooper";
 			return assertOk(newRegistry.getCat("CAT-001")).name;
 		}, "Ash"),

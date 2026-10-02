@@ -44,6 +44,8 @@ export type Registry = {
 	removeMed(id: string, medName: string): Result<void, string>;
 	getCat(id: string): Result<Cat, string>;
 	getAllCats(): Cat[];
+	prescribedMed(medName: string): Cat[];
+	catsNeedingAttention(location: string): Result<Cat[], string>;
 };
 
 /**
@@ -114,6 +116,19 @@ export function makeMed(name: string, dosage: number, instructions: string): Res
 export function makeRegistry(): Registry {
 	const catArray: Cat[] = [];
 	return {
+		/**
+		 * Adds a cat to registry or returns an error if
+		 * - another cat with same id already exists in registry OR
+		 * - the cat's id, name, or location is empty("")
+		 *
+		 * @param {string} id the id of cat.
+		 * @param {string} name the name of cat.
+		 * @param {string} location the location of cat.
+		 *
+		 * @returns {Result<void, string>} adds a cat to registry or returns an error if
+		 * - another cat with same id already exists in registry OR
+		 * - the cat's id, name, or location is empty("")
+		 */
 		addCat(id: string, name: string, location: string): Result<void, string> {
 			const makeACat: Result<Cat, string> = makeCat(id, name, location);
 			if (makeACat.ok === false) {
@@ -127,6 +142,15 @@ export function makeRegistry(): Registry {
 			return { ok: false, error: "Cat with this id already exists in registry" };
 		},
 
+		/**
+		 * Updates health status of cat or returns an error if no cat with the id exists in registry.
+		 *
+		 * @param {string} id the id of cat.
+		 * @param {Status} status the health status of cat.
+		 *
+		 * @returns {Result<void, string>}  updates health status of cat or returns an error if
+		 * no cat with the id exists in registry.
+		 */
 		changeStatus(id: string, status: Status): Result<void, string> {
 			const existsCat: Cat | undefined = catArray.find((cat: Cat) => cat.id === id);
 			if (existsCat !== undefined) {
@@ -136,6 +160,17 @@ export function makeRegistry(): Registry {
 			return { ok: false, error: "Cat with this id does not exist in the registry" };
 		},
 
+		/**
+		 * Updates location of cat or returns an error if no cat with the id exists in registry
+		 * or location is empty.
+		 *
+		 * @param {string} id the id of cat.
+		 * @param {string} location the location of cat.
+		 *
+		 * @returns {Result<void, string>}  updates location of cat or returns an error if
+		 * - no cat with the id exists in registry OR
+		 * - location is empty ("")
+		 */
 		changeLocation(id: string, location: string): Result<void, string> {
 			if (location === "") {
 				return { ok: false, error: "Location cannot be empty" };
@@ -148,6 +183,24 @@ export function makeRegistry(): Registry {
 			return { ok: false, error: "Cat with this id does not exist in the registry" };
 		},
 
+		/**
+		 * Adds medication to a cats medication array or returns an error if
+		 * - no cat with the id exists in registry OR
+		 * - a medication with the same name already exists in the cats medication array OR
+		 * - the medication's name, or instructions are empty OR
+		 * - the medication's dosage <= 0
+		 *
+		 * @param {string} id the id of cat.
+		 * @param {string} name the name of medication to add.
+		 * @param {number} dosage the dosage per day of medication to add.
+		 * @param {string} instructions the medication to add's instructions.
+		 *
+		 * @returns {Result<void, string>}  adds medication to a cats medication array or returns an error if
+		 * - no cat with the id exists in registry OR
+		 * - a medication with the same name already exists in the cats medication array OR
+		 * - the medication's name, or instructions are empty OR
+		 * - the medication's dosage <= 0
+		 */
 		addMed(id: string, name: string, dosage: number, instructions: string): Result<void, string> {
 			const makeAMed: Result<Med, string> = makeMed(name, dosage, instructions);
 			if (makeAMed.ok === false) {
@@ -165,6 +218,19 @@ export function makeRegistry(): Registry {
 			return { ok: false, error: "Cat with this id does not exist in the registry" };
 		},
 
+		/**
+		 * Removes a medication from a cats medication array or returns an error if
+		 * - no cat with the id exists in registry OR
+		 * - no medication with the name is prescribed for the cat
+		 *
+		 * @param {string} id the id of cat.
+		 * @param {string} medName the name of medication to remove.
+		 *
+		 * @returns {Result<void, string>}  removes a medication from a cats medication array.
+		 * - Returns an error if:
+		 *   * no cat with the id exists in registry OR
+		 *   * no medication with the name is prescribed for the cat
+		 */
 		removeMed(id: string, medName: string): Result<void, string> {
 			const existsCat: Cat | undefined = catArray.find((cat: Cat) => cat.id === id);
 			if (existsCat !== undefined) {
@@ -185,6 +251,13 @@ export function makeRegistry(): Registry {
 			return { ok: false, error: "Cat with this id does not exist in the registry" };
 		},
 
+		/**
+		 * Returns a cat or an error if the cat does not exist in the registry.
+		 *
+		 * @param {string} id the id of cat.
+		 *
+		 * @returns {Result<Cat, string>} returns the cat or an error if the cat does not exist in the registry.
+		 */
 		getCat(id: string): Result<Cat, string> {
 			const existsCat: Cat | undefined = catArray.find((cat: Cat) => cat.id === id);
 			if (existsCat !== undefined) {
@@ -208,6 +281,12 @@ export function makeRegistry(): Registry {
 			return { ok: false, error: "Cat with this id does not exist in the registry" };
 		},
 
+		/**
+		 * Returns all cats in registry.
+		 *
+		 *
+		 * @returns {Cat []} returns all cats in the registry. Returns empty array if empty registry.
+		 */
 		getAllCats(): Cat[] {
 			return catArray.map((cat: Cat) => {
 				return {
@@ -225,70 +304,79 @@ export function makeRegistry(): Registry {
 				};
 			});
 		},
-	};
-}
 
-/**
- * Shows which cats in the cat registry are prescribed a given medication.We can trust this function
- * satisfies the invariants of makeRegistry, makeMed, and makeCat
- *
- * @param {Cat[]} catList a list of cats
- * @param {string} medName the name of the medication to search for
- *
- * @returns {Cat[]} returns a list of cats prescribed medName. returns empty array if no cats are prescribed medName
- */
-export function prescribedMed(catList: Cat[], medName: string): Cat[] {
-	const catsTakingMed: Cat[] = catList.filter((cat: Cat) => {
-		for (const med of cat.medication) {
-			if (med.name === medName) {
-				return true;
+		/**
+		 * Returns an array of cats prescribed a medication. Empty array if no cats are prescribed
+		 * the medication.
+		 *
+		 * @param {string} medName the name of medication.
+		 *
+		 * @returns {Cat[]} returns an array of cats prescribed the medication. Empty array if no cats are prescribed
+		 * the medication.
+		 */
+		prescribedMed(medName: string): Cat[] {
+			const catsTakingMed: Cat[] = catArray.filter((cat: Cat) => {
+				for (const med of cat.medication) {
+					if (med.name === medName) {
+						return true;
+					}
+				}
+				return false;
+			});
+
+			return catsTakingMed.map((cat: Cat) => {
+				return {
+					id: cat.id,
+					name: cat.name,
+					location: cat.location,
+					healthstatus: cat.healthstatus,
+					medication: cat.medication.map((med: Med) => {
+						return {
+							name: med.name,
+							dosage: med.dosage,
+							instructions: med.instructions,
+						};
+					}),
+				};
+			});
+		},
+
+		/**
+		 * Returns cats at the given location whose health status is
+		 * "monitor" or "needs-vet". Returns an error if location is empty.
+		 *
+		 * @param {string} location the location of cat.
+		 *
+		 * @returns {Result<Cat[], string>} an array of cats at location or error if location is empty ("").
+		 */
+		catsNeedingAttention(location: string): Result<Cat[], string> {
+			if (location === "") {
+				return { ok: false, error: "Location cannot be empty" };
 			}
-		}
-		return false;
-	});
+			const catsAtLocation: Cat[] = catArray.filter((cat: Cat) => cat.location === location);
+			const catsAttentionLocation: Cat[] = catsAtLocation.filter(
+				(cat: Cat) => cat.healthstatus === "monitor" || cat.healthstatus === "needs-vet",
+			);
 
-	return catsTakingMed.map((cat: Cat) => {
-		return {
-			id: cat.id,
-			name: cat.name,
-			location: cat.location,
-			healthstatus: cat.healthstatus,
-			medication: cat.medication,
-		};
-	});
-}
-
-/**
- * Shows which cats in the cat registry at a given location need
- * attention (healthStatus is "monitor" or "needs-vet"). We can trust this function
- * satisfies the invariants of makeRegistry, makeMed, and makeCat
- *
- * @param {Cat[]} catList a list of cats
- * @param {string} location the location to search
- *
- * @returns {Result<Cat[], string>} returns a list of cats from catList who are at location and whose
- * health status is "monitor" or "needs-vet" or an error if the location entered is empty
- */
-export function catsNeedingAttention(catList: Cat[], location: string): Result<Cat[], string> {
-	if (location === "") {
-		return { ok: false, error: "Location cannot be empty" };
-	}
-	const catsAtLocation: Cat[] = catList.filter((cat: Cat) => cat.location === location);
-	const catsAttentionLocation: Cat[] = catsAtLocation.filter(
-		(cat: Cat) => cat.healthstatus === "monitor" || cat.healthstatus === "needs-vet",
-	);
-
-	const newArrayTransformed: Cat[] = catsAttentionLocation.map((cat: Cat) => {
-		return {
-			id: cat.id,
-			name: cat.name,
-			location: cat.location,
-			healthstatus: cat.healthstatus,
-			medication: cat.medication,
-		};
-	});
-	return {
-		ok: true,
-		value: newArrayTransformed,
+			const newArrayTransformed: Cat[] = catsAttentionLocation.map((cat: Cat) => {
+				return {
+					id: cat.id,
+					name: cat.name,
+					location: cat.location,
+					healthstatus: cat.healthstatus,
+					medication: cat.medication.map((med: Med) => {
+						return {
+							name: med.name,
+							dosage: med.dosage,
+							instructions: med.instructions,
+						};
+					}),
+				};
+			});
+			return {
+				ok: true,
+				value: newArrayTransformed,
+			};
+		},
 	};
 }
