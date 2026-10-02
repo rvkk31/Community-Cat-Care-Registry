@@ -13,7 +13,7 @@ import {
 	type Status,
 } from "../src/cat";
 
-//Error outcomes from User story 1
+
 describe("Success and Error outcomes from User Story 1", () => {
 	test(
 		"Error outcome 1 - Testing the collection invariant - No duplicate cat-ids allowed in registry",
