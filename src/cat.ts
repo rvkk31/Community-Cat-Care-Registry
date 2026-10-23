@@ -11,11 +11,11 @@ export type Status = "healthy" | "monitor" | "needs-vet";
  * - dosage > 0
  * - instructions cannot be empty
  */
-export type Med = {
-	name: string;
-	dosage: number; //per day
-	instructions: string;
-};
+// export type Med = {
+// 	name: string;
+// 	dosage: number; //per day
+// 	instructions: string;
+// };
 
 /**
  * A specific cat in a colony.
@@ -74,6 +74,30 @@ export class Cat {
 		this.medication = [];
 	}
 }
+
+/**
+ * The Med class. A specific medication given to a cat in the registry.
+ * 
+ * INVARIANTS:
+ * - name cannot be empty
+ * - dosage > 0
+ * - instructions cannot be empty
+ */
+export class Med {
+	private name: string;
+	private dosage: number; 
+	private instructions: string;
+
+	public constructor(name: string, dosage: number, instructions: string) {
+		if (name === "" || instructions === "" || dosage <= 0) {
+			throw new Error("Medication dosage must be > 0 times per day, and name/instructions cannot be empty");
+		}
+		this.name = name;
+		this.dosage = dosage;
+		this.instructions = instructions;
+	}
+}
+
 
 /**
  * Makes a new cat object with the required information.
