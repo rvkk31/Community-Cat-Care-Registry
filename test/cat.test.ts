@@ -422,7 +422,6 @@ describe("Success and Error outcomes from user story 4", () => {
 		),
 	);
 
-	
 	test(
 		"Success outcome 1 - viewing only cats in a registry that need attention at a location",
 		checkExpect(() => {
@@ -716,4 +715,4 @@ describe("Directly testing makeCat and makeMed", () => {
 			error: "Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
 		}),
 	);
-}); 
+});
