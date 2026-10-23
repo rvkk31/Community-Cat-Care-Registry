@@ -1,6 +1,7 @@
-
 import { describe, expect, test } from "vitest";
-import { Cat, Med, Registry, type Status } from "../src/cat";
+import { Cat, type Status } from "../src/cat";
+import { Med } from "../src/Med";
+import { Registry } from "../src/Registry";
 
 
 describe("Success and Error outcomes from User Story 1", () => {
