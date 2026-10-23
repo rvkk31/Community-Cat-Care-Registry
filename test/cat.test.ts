@@ -422,6 +422,7 @@ describe("Success and Error outcomes from user story 4", () => {
 		),
 	);
 
+	
 	test(
 		"Success outcome 1 - viewing only cats in a registry that need attention at a location",
 		checkExpect(() => {

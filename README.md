@@ -102,6 +102,35 @@ As a community cat caregiver, I want to aware of which cats in each of the locat
 
 * Given a registry of cats, when I ask for cats needing attention using an empty location, then the operation reports an error rather than searching with an invalid location.
 
+### Story 5: Save Cat Registry
+
+#### Statement
+
+As a community cat caregiver, I want changes I make to the cat registry to be saved so that I do not lose updated information when the application is restarted.
+
+#### Success Criteria
+
+* Given that the cat registry is running, when I successfully add a cat, change a cat's health status or location, or add or remove a medication, then the updated registry is saved so that the changes can be restored the next time the application starts.
+
+#### Error Criteria
+
+* Given that I make a valid change to the registry, when the application is unable to save the updated registry, then the save operation reports an error rather than silently treating the data as successfully saved.
+
+### Story 6: Restore Saved Cat Registry
+
+#### Statement
+
+As a community cat caregiver, I want previously saved cat information to be restored when the application starts so that I can continue working with the registry from where I left off.
+
+#### Success Criteria
+
+* Given that a valid saved cat registry exists, when the application starts, then the saved cats, their locations, health statuses, and medications are restored.
+
+* Given that no saved registry exists, when the application starts for the first time, then it starts with an empty registry.
+
+#### Error Criteria
+
+* Given that a saved registry file exists, when the file cannot be read, contains invalid data, or contains data that would violate the registry invariants, then the application reports an error instead of loading the invalid registry.
 
 
 

@@ -25,28 +25,55 @@ export type Med = {
  * - name cannot be empty
  * - location cannot be empty
  */
-export type Cat = {
-	id: string;
-	name: string;
-	location: string;
-	healthstatus: Status;
-	medication: Med[];
-};
+// export type Cat = {
+// 	id: string;
+// 	name: string;
+// 	location: string;
+// 	healthstatus: Status;
+// 	medication: Med[];
+// };
 
 /**
  * A registry of an arbitrary number of cats.
  */
-export type Registry = {
-	addCat(id: string, name: string, location: string): Result<void, string>;
-	changeStatus(id: string, status: Status): Result<void, string>;
-	changeLocation(id: string, location: string): Result<void, string>;
-	addMed(id: string, name: string, dosage: number, instructions: string): Result<void, string>;
-	removeMed(id: string, medName: string): Result<void, string>;
-	getCat(id: string): Result<Cat, string>;
-	getAllCats(): Cat[];
-	prescribedMed(medName: string): Cat[];
-	catsNeedingAttention(location: string): Result<Cat[], string>;
-};
+// export type Registry = {
+// 	addCat(id: string, name: string, location: string): Result<void, string>;
+// 	changeStatus(id: string, status: Status): Result<void, string>;
+// 	changeLocation(id: string, location: string): Result<void, string>;
+// 	addMed(id: string, name: string, dosage: number, instructions: string): Result<void, string>;
+// 	removeMed(id: string, medName: string): Result<void, string>;
+// 	getCat(id: string): Result<Cat, string>;
+// 	getAllCats(): Cat[];
+// 	prescribedMed(medName: string): Cat[];
+// 	catsNeedingAttention(location: string): Result<Cat[], string>;
+// };
+
+/**
+ * The Cat Class. A specific cat in the colony.
+ * 
+ * INVARIANTS:
+ * - id cannot be empty
+ * - name cannot be empty
+ * - location cannot be empty
+ */
+export class Cat {
+	private id: string;
+	private name: string;
+	private location: string;
+	private healthstatus: Status;
+	private medication: Med[];
+
+	public constructor (id: string, name: string, location: string) {
+		if (id === "" || name === "" || location === "") {
+			throw new Error("id, name, and location cannot be empty");
+		}
+		this.id = id;
+		this.name = name;
+		this.location = location;
+		this.healthstatus = "healthy";
+		this.medication = [];
+	}
+}
 
 /**
  * Makes a new cat object with the required information.
