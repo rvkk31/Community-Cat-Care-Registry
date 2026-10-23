@@ -129,3 +129,408 @@ describe("Success and error outcomes form User story 2", () => {
 	});
 })
 
+describe("Success and Error outcomes from user story 3", () => {
+	test("Error outcome 1 - trying to update healthStatus of cat which does not exist in registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		expect(() => newRegistry.changeStatus("CAT-099", "monitor")).to.throw("Cat with this id does not exist in the registry");
+	});
+
+	test("Error outcome 1 - trying to update medications of cat which does not exist in registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		expect(() => newRegistry.addMed("CAT-099", "Antibiotic", 2, "Taken with food")).to.throw("Cat with this id does not exist in the registry");
+	});
+
+	test("Error outcome 2 - trying to add a medication with dosage = 0", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		expect(() => newRegistry.addMed("CAT-003", "Antibiotic", 0, "Taken with food")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+		expect(newRegistry.getCat("CAT-003").getMedArray()).to.deep.equal([]);
+	});
+
+	test("Error outcome 2 - trying to add a medication with dosage < 0", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		expect(() => newRegistry.addMed("CAT-003", "Antibiotic", -1, "Taken with food")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+		expect(newRegistry.getCat("CAT-003").getMedArray()).to.deep.equal([]);
+	});
+
+	test("Error outcome 2 - trying to add a medication with no name", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		expect(() => newRegistry.addMed("CAT-003", "", 2, "Taken with food")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+		expect(newRegistry.getCat("CAT-003").getMedArray()).to.deep.equal([]);
+	});
+
+	test("Error outcome 2 - trying to add a medication with no instructions", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		expect(() => newRegistry.addMed("CAT-003", "Antibiotic", 2, "")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+		expect(newRegistry.getCat("CAT-003").getMedArray()).to.deep.equal([]);
+	});
+
+	test("Error outcome 3 - trying to add a medication for a cat which already has a medication with the same name added", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addMed("CAT-003", "Antibiotic", 2, "Taken with food");
+
+		expect(() => newRegistry.addMed("CAT-003", "Antibiotic", 3, "Taken before food")).to.throw("This medication is already prescribed for this cat");
+		expect(newRegistry.getCat("CAT-003").getMedArray()).to.deep.equal([new Med("Antibiotic", 2, "Taken with food")]);
+	});
+
+	test("Success outcome 1 - changing health status from healthy to monitor", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		newRegistry.changeStatus("CAT-003", "monitor");
+
+		expect(newRegistry.getCat("CAT-003").getHealthStatus()).to.equal("monitor");
+	});
+
+	test("Success outcome 2 - Adding a medication to a cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+
+		const med: Med = newRegistry.getMed("CAT-001", "Antibiotic");
+
+		expect(med.getName()).to.equal("Antibiotic");
+		expect(med.getDosage()).to.equal(2);
+		expect(med.getInstructions()).to.equal("Give with food");
+	});
+
+	test("Success outcome 3 - Adding two medications to a cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+		newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
+
+		const meds: Med[] = newRegistry.getMedArray("CAT-001");
+
+		expect(meds.map((med: Med) => med.getName())).to.deep.equal([
+			"Antibiotic",
+			"Pain-killer",
+		]);
+	});
+
+	test("Success outcome 4 - viewing which cats are taking Antibiotic", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+		newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
+		newRegistry.addMed("CAT-003", "Antibiotic", 1, "Give in the evening");
+
+		const cats: Cat[] = newRegistry.prescribedMed("Antibiotic");
+
+		expect(cats.map((cat: Cat) => cat.getId())).to.deep.equal([
+			"CAT-001",
+			"CAT-003",
+		]);
+	});
+
+	test("Success outcome 4 - no cats are taking Probiotic", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+		newRegistry.addMed("CAT-001", "Pain-killer", 1, "Give in the morning");
+		newRegistry.addMed("CAT-003", "Antibiotic", 1, "Give in the evening");
+
+		expect(newRegistry.prescribedMed("Probiotic")).to.deep.equal([]);
+	});
+
+	test("Success outcome 5 - changing one cats health status doesnt affect other cats in registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+
+		newRegistry.changeStatus("CAT-002", "monitor");
+
+		expect(newRegistry.getCat("CAT-001").getHealthStatus()).to.equal("healthy");
+		expect(newRegistry.getCat("CAT-002").getHealthStatus()).to.equal("monitor");
+		expect(newRegistry.getCat("CAT-003").getHealthStatus()).to.equal("healthy");
+	});
+});
+
+describe("Success and Error outcomes from user story 4", () => {
+	test("Error outcome 1 - asking for cats needing attention using an empty location", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.changeStatus("CAT-001", "monitor");
+		newRegistry.changeStatus("CAT-002", "needs-vet");
+
+		expect(() => newRegistry.catsNeedingAttention("")).to.throw("Location cannot be empty");
+	});
+
+	test("Success outcome 1 - viewing only cats in a registry that need attention at a location", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+		newRegistry.changeStatus("CAT-001", "monitor");
+		newRegistry.changeStatus("CAT-002", "needs-vet");
+
+		const catsAttention: Cat[] =
+			newRegistry.catsNeedingAttention("first-floor-carpark");
+
+		expect(catsAttention.map((cat: Cat) => cat.getId())).to.deep.equal([
+			"CAT-001",
+			"CAT-002",
+		]);
+	});
+
+	test("Success outcome 2 - all cats at a location are healthy", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+
+		expect(
+			newRegistry.catsNeedingAttention("first-floor-carpark"),
+		).to.deep.equal([]);
+	});
+
+	test("Success outcome 3 - all cats need attention at a location", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+		newRegistry.changeStatus("CAT-001", "monitor");
+		newRegistry.changeStatus("CAT-002", "needs-vet");
+		newRegistry.changeStatus("CAT-003", "needs-vet");
+
+		const catsAttention: Cat[] =
+			newRegistry.catsNeedingAttention("first-floor-carpark");
+
+		expect(catsAttention.map((cat: Cat) => cat.getId())).to.deep.equal([
+			"CAT-001",
+			"CAT-002",
+			"CAT-003",
+		]);
+	});
+
+	test("Success outcome 4 - cats whose status changed from healthy is included", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+		newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
+		newRegistry.changeStatus("CAT-001", "monitor");
+		newRegistry.changeStatus("CAT-002", "needs-vet");
+
+		expect(
+			newRegistry
+				.catsNeedingAttention("first-floor-carpark")
+				.map((cat: Cat) => cat.getId()),
+		).to.deep.equal(["CAT-001", "CAT-002"]);
+
+		newRegistry.changeStatus("CAT-003", "needs-vet");
+
+		expect(
+			newRegistry
+				.catsNeedingAttention("first-floor-carpark")
+				.map((cat: Cat) => cat.getId()),
+		).to.deep.equal(["CAT-001", "CAT-002", "CAT-003"]);
+	});
+});
+
+describe("Testing removeMed", () => {
+	test("Removing med when its not prescribed for a cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+		newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
+
+		expect(() => newRegistry.removeMed("CAT-001", "Probiotic")).to.throw("No medication with this name is prescribed for this cat");
+	});
+
+	test("Removing med when it is prescribed for a cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+		newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
+
+		newRegistry.removeMed("CAT-001", "Antibiotic");
+
+		const meds: Med[] = newRegistry.getMedArray("CAT-001");
+
+		expect(meds.map((med: Med) => med.getName())).to.deep.equal([
+			"Painkiller",
+		]);
+	});
+
+	test("Removing med for non-existent cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
+		newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
+
+		expect(() => newRegistry.removeMed("CAT-099", "Antibiotic")).to.throw("Cat with this id does not exist in the registry");
+	});
+});
+
+describe("Testing changeLocation", () => {
+	test("Empty location gives an error", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+
+		expect(() => newRegistry.changeLocation("CAT-001", "")).to.throw("Location cannot be empty");
+	});
+
+	test("Changing location for non existent cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+
+		expect(() => newRegistry.changeLocation("CAT-099", "second-floor-carpark")).to.throw("Cat with this id does not exist in the registry");
+	});
+
+	test("Changing location for cat in registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+
+		newRegistry.changeLocation("CAT-001", "second-floor-carpark");
+
+		expect(newRegistry.getCat("CAT-001").getLocation()).to.equal(
+			"second-floor-carpark",
+		);
+	});
+});
+
+describe("Mutation related tests", () => {
+	test("Mutating the array returned by getAllCats does not change the registry array", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+
+		const allCats: Cat[] = newRegistry.getAllCats();
+		allCats.pop();
+
+		expect(newRegistry.getAllCats()).to.have.length(2);
+	});
+
+	test("Mutating the array returned by getMedArray does not change the medication array", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "give with food");
+		newRegistry.addMed("CAT-001", "Painkiller", 1, "give with food");
+
+		const meds: Med[] = newRegistry.getMedArray("CAT-001");
+		meds.pop();
+
+		expect(newRegistry.getMedArray("CAT-001")).to.have.length(2);
+	});
+
+	test("Mutating the array returned by prescribedMed does not change the registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "give with food");
+		newRegistry.addMed("CAT-002", "Antibiotic", 1, "give with food");
+
+		const cats: Cat[] = newRegistry.prescribedMed("Antibiotic");
+		cats.pop();
+
+		expect(newRegistry.prescribedMed("Antibiotic")).to.have.length(2);
+	});
+
+	test("Mutating the array returned by catsNeedingAttention does not change the registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
+		newRegistry.changeStatus("CAT-001", "monitor");
+		newRegistry.changeStatus("CAT-002", "needs-vet");
+
+		const catsAttention: Cat[] =
+			newRegistry.catsNeedingAttention("first-floor-carpark");
+
+		catsAttention.pop();
+
+		expect(
+			newRegistry.catsNeedingAttention("first-floor-carpark"),
+		).to.have.length(2);
+	});
+});
+
+describe("Directly testing Cat and Med classes", () => {
+	test("Testing Cat with empty id", () => {
+		expect(() => new Cat("", "Ash", "first-floor-carpark")).to.throw("id, name, and location cannot be empty");
+	});
+
+	test("Testing Cat with empty name", () => {
+		expect(() => new Cat("CAT-001", "", "first-floor-carpark")).to.throw("id, name, and location cannot be empty");
+	});
+
+	test("Testing Cat with empty location", () => {
+		expect(() => new Cat("CAT-001", "Ash", "")).to.throw("id, name, and location cannot be empty");
+	});
+
+	test("Testing Med with empty name", () => {
+		expect(() => new Med("", 2, "with food")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+	});
+
+	test("Testing Med with 0 dosage", () => {
+		expect(() => new Med("Antibiotic", 0, "with food")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+	});
+
+	test("Testing Med with empty instructions", () => {
+		expect(() => new Med("Antibiotic", 2, "")).to.throw(
+			"Medication dosage must be > 0 times per day, and name/instructions cannot be empty",
+		);
+	});
+});
