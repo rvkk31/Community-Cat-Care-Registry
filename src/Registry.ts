@@ -16,7 +16,6 @@ export class Registry {
 	private findCat(id: string): Cat | undefined {
 		return this.catArray.find((cat: Cat) => cat.getId() === id);
 	}
-
 	private requireCat(id: string): Cat {
     const cat: Cat | undefined = this.findCat(id);
 

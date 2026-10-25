@@ -1,3 +1,7 @@
+import { Registry } from "../Registry";
+
+
+
 /**
  * The state your handlers work on. Every handler receives this state.
  *
@@ -5,7 +9,7 @@
  * elements you need to share across your system.
  */
 export type AppService = {
-	name: string;
+	registry: Registry;
 };
 
 /**
@@ -15,7 +19,6 @@ export type AppService = {
  *
  * @returns the service handlers will be given
  */
-export async function startService(): Promise<AppService> {
-	await Promise.resolve(); // in Phase 2, load saved state here
-	return { name: "210-project" };
+export function startService(): AppService/** Promise<AppService>*/  {
+	return { registry: new Registry() }
 }
