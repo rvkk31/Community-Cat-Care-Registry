@@ -57,6 +57,11 @@ export class Registry {
 	public getAllCats(): Cat[] {
 		return this.catArray.slice();
 	}
+    /**
+     * Returns list of cats prescribed the medication
+     * @param name the name of the medication
+     * @returns list of cats prescribed the medication
+     */
 	public prescribedMed(name: string): Cat[] {
 		const catsWithMed: Cat[] = [];
 		for (const cat of this.catArray) {
