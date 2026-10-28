@@ -1,4 +1,15 @@
-import { addCat, addMed, changeLocation, changeStatus, getAllCats, getCat, getMed, getMedArray, prescribedMed, removeMed } from "../handlers";
+import {
+	addCat,
+	addMed,
+	changeLocation,
+	changeStatus,
+	getAllCats,
+	getCat,
+	getMed,
+	getMedArray,
+	prescribedMed,
+	removeMed,
+} from "../handlers";
 import { type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import type { AppService } from "./service";
 
@@ -18,7 +29,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "DELETE", pattern: "/cats/:id/meds/:med", handler: removeMed },
 	{ method: "GET", pattern: "/cats/:id/meds", handler: getMedArray },
 	{ method: "GET", pattern: "/meds/:med/cats", handler: prescribedMed },
-	{ method: "GET", pattern: "/cats/:location/attention", handler: prescribedMed }
+	{ method: "GET", pattern: "/cats/:location/attention", handler: prescribedMed },
 ];
 
 /**

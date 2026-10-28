@@ -1,6 +1,6 @@
 import { Registry } from "../Registry";
-
-
+import { isStatus } from "../validate";
+import { type CatObj, readJsonFile } from "./persistence";
 
 /**
  * The state your handlers work on. Every handler receives this state.
@@ -20,6 +20,65 @@ export type AppService = {
  *
  * @returns the service handlers will be given
  */
-export function startService(): AppService/** Promise<AppService>*/  {
-	return { registry: new Registry(), path: "data/registry.json" };
+export async function startService(): Promise<AppService> {
+	const path = "data/registry.json";
+	const result = await readJsonFile(path);
+	const newCatArr: CatObj[] = [];
+	const seenCatsIds: string[] = [];
+	const seenMed: string[] = [];
+
+	if (!result.ok) {
+		throw new Error(result.error);
+	}
+	if (result.value === undefined) {
+		return { registry: new Registry(), path: path };
+	}
+	const catArr = result.value;
+	if (!Array.isArray(catArr)) {
+		throw new Error("Saved data invalid");
+	}
+	for (const cat of catArr) {
+		if (
+			typeof cat.id === "string" &&
+			cat.id !== "" &&
+			typeof cat.name === "string" &&
+			cat.name !== "" &&
+			typeof cat.location === "string" &&
+			cat.location !== "" &&
+			isStatus(cat.healthStatus) &&
+			Array.isArray(cat.meds)
+		) {
+			if (seenCatsIds.includes(cat.id)) {
+				throw new Error("Data contains duplicate cat id: " + cat.id);
+			}
+			seenCatsIds.push(cat.id);
+			newCatArr.push(cat);
+		}
+	}
+	const registry = new Registry();
+	for (const newCat of newCatArr) {
+		registry.addCat(newCat.id, newCat.name, newCat.location);
+		registry.changeStatus(newCat.id, newCat.healthStatus);
+		const catMeds = newCat.meds;
+		for (const med of catMeds) {
+			if (
+				typeof med.name === "string" &&
+				med.name !== "" &&
+				typeof med.dosage === "number" &&
+				med.dosage > 0 &&
+				med.dosage % 1 === 0 &&
+				typeof med.instructions === "string" &&
+				med.instructions !== ""
+			) {
+				if (seenMed.includes(med.name)) {
+					throw new Error("Data contains duplicate medications (" + med.name + ")" + " for " + newCat.id);
+				}
+				seenMed.push(med.name);
+				registry.addMed(newCat.id, med.name, med.dosage, med.instructions);
+			}
+		}
+	}
+ 
+	return { registry: registry, path: path };
 }
+ 

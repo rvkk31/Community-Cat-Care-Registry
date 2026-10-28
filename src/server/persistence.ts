@@ -1,22 +1,22 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { err, ok, type Result } from "../result";
 import { Cat, Status } from "../cat";
 import { Registry } from "../Registry";
+import { err, ok, type Result } from "../result";
 
 export type MedObj = {
-    name: string;
-    dosage: number;
-    instructions: string;
-}
+	name: string;
+	dosage: number;
+	instructions: string;
+};
 
 export type CatObj = {
-    id: string;
-    name: string;
-    location: string;
-    healthStatus: Status;
-    meds: MedObj[]
-}
+	id: string;
+	name: string;
+	location: string;
+	healthStatus: Status;
+	meds: MedObj[];
+};
 /**
  * Reads and parses a JSON file. A file that does not exist is ok with
  * `undefined`; a file that cannot be read or is not JSON is an error.
@@ -28,20 +28,20 @@ export type CatObj = {
  *   and what went wrong
  */
 export async function readJsonFile(path: string): Promise<Result<unknown, string>> {
-    let text: string;
-    try {
-        text = await readFile(path, "utf8");
-    } catch (error) {
-        if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") {
-            return ok(undefined);
-        }
-        return err("could not read " + path + ": " + String(error));
-    }
-    try {
-        return ok(JSON.parse(text));
-    } catch {
-        return err(path + " is not valid JSON");
-    }
+	let text: string;
+	try {
+		text = await readFile(path, "utf8");
+	} catch (error) {
+		if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") {
+			return ok(undefined);
+		}
+		return err("could not read " + path + ": " + String(error));
+	}
+	try {
+		return ok(JSON.parse(text));
+	} catch {
+		return err(path + " is not valid JSON");
+	}
 }
 
 /**
@@ -53,13 +53,13 @@ export async function readJsonFile(path: string): Promise<Result<unknown, string
  *   error naming the file and what went wrong
  */
 export async function writeJsonFile(path: string, value: unknown): Promise<Result<void, string>> {
-    try {
-        await mkdir(dirname(path), { recursive: true });
-        await writeFile(path, JSON.stringify(value, null, 2), "utf8");
-        return ok(undefined);
-    } catch (error) {
-        return err("could not write " + path + ": " + String(error));
-    }
+	try {
+		await mkdir(dirname(path), { recursive: true });
+		await writeFile(path, JSON.stringify(value, null, 2), "utf8");
+		return ok(undefined);
+	} catch (error) {
+		return err("could not write " + path + ": " + String(error));
+	}
 }
 
 /**
@@ -68,37 +68,37 @@ export async function writeJsonFile(path: string, value: unknown): Promise<Resul
  * @returns {CatObj} the new cat object which is the initial cat object without its methods
  */
 export function catObjForSave(cat: Cat): CatObj {
-    const newMedArray: MedObj[] = [];
-    for (const med of cat.getMedArray()) {
-        newMedArray.push({ 
-            name: med.getName(),
-            dosage: med.getDosage(),
-            instructions: med.getInstructions()
-        });
-    }
-    return {
-        id: cat.getId(),
-        name: cat.getName(),
-        location: cat.getLocation(),
-        healthStatus: cat.getHealthStatus(),
-        meds: newMedArray
-    };
+	const newMedArray: MedObj[] = [];
+	for (const med of cat.getMedArray()) {
+		newMedArray.push({
+			name: med.getName(),
+			dosage: med.getDosage(),
+			instructions: med.getInstructions(),
+		});
+	}
+	return {
+		id: cat.getId(),
+		name: cat.getName(),
+		location: cat.getLocation(),
+		healthStatus: cat.getHealthStatus(),
+		meds: newMedArray,
+	};
 }
 
 /**
  * Saves registry to file at path after each change
- * 
- * @param {Registry} registry the Cat registry 
+ *
+ * @param {Registry} registry the Cat registry
  * @param {string} path the file path
- * @returns {Promise<Result<void, string>>} 
+ * @returns {Promise<Result<void, string>>}
  */
 export async function saveRegistry(registry: Registry, path: string): Promise<Result<void, string>> {
-    const newCatArr: CatObj[] = []
-    const cats = registry.getAllCats();
-    for (const cat of cats) {
-        const newCat = catObjForSave(cat);
-        newCatArr.push(newCat);
-    }
-    const saved = await writeJsonFile(path, newCatArr);
-    return saved;
+	const newCatArr: CatObj[] = [];
+	const cats = registry.getAllCats();
+	for (const cat of cats) {
+		const newCat = catObjForSave(cat);
+		newCatArr.push(newCat);
+	}
+	const saved = await writeJsonFile(path, newCatArr);
+	return saved;
 }

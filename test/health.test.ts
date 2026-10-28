@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
+import { Registry } from "../src/Registry";
 import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
 import type { AppService } from "../src/server/service";
-import { Registry } from "../src/Registry";
 
 // An example endpoint You won't need this until Phase 2,
 // so you can comment this out for now if you would like.
@@ -16,7 +16,7 @@ describe("GET /health", () => {
 	});
 
 	test("an unknown path is a 404 with an error body", async () => {
-		const service: AppService = { registry: new Registry()  };
+		const service: AppService = { registry: new Registry() };
 		const response = await dispatch(routes, service, "GET", "/nothing", undefined);
 		expect(response.status).to.equal(404);
 		expect(response.body).to.have.property("error").that.is.a("string");

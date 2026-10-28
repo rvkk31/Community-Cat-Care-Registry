@@ -3,14 +3,15 @@ import { Cat, type Status } from "../src/cat";
 import { Med } from "../src/Med";
 import { Registry } from "../src/Registry";
 
-
 describe("Success and Error outcomes from User Story 1", () => {
 	test("Error outcome 1 - Testing the collection invariant - No duplicate cat-ids allowed in registry", () => {
 		const newRegistry: Registry = new Registry();
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark"); 
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() => newRegistry.addCat("CAT-002", "Mimi", "first-floor-carpark")).to.throw("Cat with this id already exists in registry");
+		expect(() => newRegistry.addCat("CAT-002", "Mimi", "first-floor-carpark")).to.throw(
+			"Cat with this id already exists in registry",
+		);
 	});
 
 	test("Error outcome 1 - Testing the collection invariant - Registry unchanged after trying to add duplicate id cat", () => {
@@ -18,8 +19,9 @@ describe("Success and Error outcomes from User Story 1", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() => 
-			newRegistry.addCat("CAT-002", "Mimi", "first-floor-carpark")).to.throw("Cat with this id already exists in registry");
+		expect(() => newRegistry.addCat("CAT-002", "Mimi", "first-floor-carpark")).to.throw(
+			"Cat with this id already exists in registry",
+		);
 
 		expect(newRegistry.getAllCats()).to.deep.equal([
 			new Cat("CAT-001", "Ash", "first-floor-carpark"),
@@ -32,8 +34,9 @@ describe("Success and Error outcomes from User Story 1", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() => 
-			newRegistry.addCat("", "Mimi", "first-floor-carpark")).to.throw("id, name, and location cannot be empty");
+		expect(() => newRegistry.addCat("", "Mimi", "first-floor-carpark")).to.throw(
+			"id, name, and location cannot be empty",
+		);
 	});
 
 	test("Error outcome 2 - Registry unchanged after trying to add cat with empty id", () => {
@@ -41,8 +44,9 @@ describe("Success and Error outcomes from User Story 1", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() =>
-			newRegistry.addCat("", "Mimi", "first-floor-carpark")).to.throw("id, name, and location cannot be empty");
+		expect(() => newRegistry.addCat("", "Mimi", "first-floor-carpark")).to.throw(
+			"id, name, and location cannot be empty",
+		);
 
 		expect(newRegistry.getAllCats()).to.deep.equal([
 			new Cat("CAT-001", "Ash", "first-floor-carpark"),
@@ -55,8 +59,9 @@ describe("Success and Error outcomes from User Story 1", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() => 
-			newRegistry.addCat("CAT-003", "", "first-floor-carpark")).to.throw("id, name, and location cannot be empty");
+		expect(() => newRegistry.addCat("CAT-003", "", "first-floor-carpark")).to.throw(
+			"id, name, and location cannot be empty",
+		);
 	});
 
 	test("Error outcome 2 - Registry will not accept cat with empty location", () => {
@@ -64,8 +69,7 @@ describe("Success and Error outcomes from User Story 1", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() => 
-			newRegistry.addCat("CAT-003", "Mimi", "")).to.throw("id, name, and location cannot be empty");
+		expect(() => newRegistry.addCat("CAT-003", "Mimi", "")).to.throw("id, name, and location cannot be empty");
 	});
 
 	test("Success outcome 1 - Testing the collection invariant - duplicate cats names with unique ids allowed", () => {
@@ -73,8 +77,7 @@ describe("Success and Error outcomes from User Story 1", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-		expect(() =>
-			newRegistry.addCat("CAT-003", "Ash", "first-floor-carpark")).not.to.throw();
+		expect(() => newRegistry.addCat("CAT-003", "Ash", "first-floor-carpark")).not.to.throw();
 	});
 
 	test("Success outcome 2 - Adding 3 cats with valid id, name, location", () => {
@@ -110,8 +113,8 @@ describe("Success and error outcomes form User story 2", () => {
 		expect(newRegistry.getAllCats()).to.deep.equal([
 			new Cat("CAT-001", "Ash", "first-floor-carpark"),
 			new Cat("CAT-002", "Oyen", "second-floor-carpark"),
-			new Cat("CAT-003", "Mimi", "first-floor-carpark")
-		])
+			new Cat("CAT-003", "Mimi", "first-floor-carpark"),
+		]);
 	});
 
 	test("Success outcome 2 - Trying to view CAT-002, that exists in registry", () => {
@@ -124,11 +127,11 @@ describe("Success and error outcomes form User story 2", () => {
 	});
 
 	test("Success outcome 3 - Trying to view cats in a new registry gets back an empty array", () => {
-	const newRegistry: Registry = new Registry();
+		const newRegistry: Registry = new Registry();
 
-	expect(newRegistry.getAllCats()).toEqual([]);
+		expect(newRegistry.getAllCats()).toEqual([]);
 	});
-})
+});
 
 describe("Success and Error outcomes from user story 3", () => {
 	test("Error outcome 1 - trying to update healthStatus of cat which does not exist in registry", () => {
@@ -137,7 +140,9 @@ describe("Success and Error outcomes from user story 3", () => {
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 
-		expect(() => newRegistry.changeStatus("CAT-099", "monitor")).to.throw("Cat with this id does not exist in the registry");
+		expect(() => newRegistry.changeStatus("CAT-099", "monitor")).to.throw(
+			"Cat with this id does not exist in the registry",
+		);
 	});
 
 	test("Error outcome 1 - trying to update medications of cat which does not exist in registry", () => {
@@ -146,7 +151,9 @@ describe("Success and Error outcomes from user story 3", () => {
 		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 
-		expect(() => newRegistry.addMed("CAT-099", "Antibiotic", 2, "Taken with food")).to.throw("Cat with this id does not exist in the registry");
+		expect(() => newRegistry.addMed("CAT-099", "Antibiotic", 2, "Taken with food")).to.throw(
+			"Cat with this id does not exist in the registry",
+		);
 	});
 
 	test("Error outcome 2 - trying to add a medication with dosage = 0", () => {
@@ -204,7 +211,9 @@ describe("Success and Error outcomes from user story 3", () => {
 		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 		newRegistry.addMed("CAT-003", "Antibiotic", 2, "Taken with food");
 
-		expect(() => newRegistry.addMed("CAT-003", "Antibiotic", 3, "Taken before food")).to.throw("This medication is already prescribed for this cat");
+		expect(() => newRegistry.addMed("CAT-003", "Antibiotic", 3, "Taken before food")).to.throw(
+			"This medication is already prescribed for this cat",
+		);
 		expect(newRegistry.getCat("CAT-003").getMedArray()).to.deep.equal([new Med("Antibiotic", 2, "Taken with food")]);
 	});
 
@@ -245,10 +254,7 @@ describe("Success and Error outcomes from user story 3", () => {
 
 		const meds: Med[] = newRegistry.getMedArray("CAT-001");
 
-		expect(meds.map((med: Med) => med.getName())).to.deep.equal([
-			"Antibiotic",
-			"Pain-killer",
-		]);
+		expect(meds.map((med: Med) => med.getName())).to.deep.equal(["Antibiotic", "Pain-killer"]);
 	});
 
 	test("Success outcome 4 - viewing which cats are taking Antibiotic", () => {
@@ -262,10 +268,7 @@ describe("Success and Error outcomes from user story 3", () => {
 
 		const cats: Cat[] = newRegistry.prescribedMed("Antibiotic");
 
-		expect(cats.map((cat: Cat) => cat.getId())).to.deep.equal([
-			"CAT-001",
-			"CAT-003",
-		]);
+		expect(cats.map((cat: Cat) => cat.getId())).to.deep.equal(["CAT-001", "CAT-003"]);
 	});
 
 	test("Success outcome 4 - no cats are taking Probiotic", () => {
@@ -315,13 +318,9 @@ describe("Success and Error outcomes from user story 4", () => {
 		newRegistry.changeStatus("CAT-001", "monitor");
 		newRegistry.changeStatus("CAT-002", "needs-vet");
 
-		const catsAttention: Cat[] =
-			newRegistry.catsNeedingAttention("first-floor-carpark");
+		const catsAttention: Cat[] = newRegistry.catsNeedingAttention("first-floor-carpark");
 
-		expect(catsAttention.map((cat: Cat) => cat.getId())).to.deep.equal([
-			"CAT-001",
-			"CAT-002",
-		]);
+		expect(catsAttention.map((cat: Cat) => cat.getId())).to.deep.equal(["CAT-001", "CAT-002"]);
 	});
 
 	test("Success outcome 2 - all cats at a location are healthy", () => {
@@ -331,9 +330,7 @@ describe("Success and Error outcomes from user story 4", () => {
 		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 		newRegistry.addCat("CAT-004", "Ralph", "second-floor-carpark");
 
-		expect(
-			newRegistry.catsNeedingAttention("first-floor-carpark"),
-		).to.deep.equal([]);
+		expect(newRegistry.catsNeedingAttention("first-floor-carpark")).to.deep.equal([]);
 	});
 
 	test("Success outcome 3 - all cats need attention at a location", () => {
@@ -346,14 +343,9 @@ describe("Success and Error outcomes from user story 4", () => {
 		newRegistry.changeStatus("CAT-002", "needs-vet");
 		newRegistry.changeStatus("CAT-003", "needs-vet");
 
-		const catsAttention: Cat[] =
-			newRegistry.catsNeedingAttention("first-floor-carpark");
+		const catsAttention: Cat[] = newRegistry.catsNeedingAttention("first-floor-carpark");
 
-		expect(catsAttention.map((cat: Cat) => cat.getId())).to.deep.equal([
-			"CAT-001",
-			"CAT-002",
-			"CAT-003",
-		]);
+		expect(catsAttention.map((cat: Cat) => cat.getId())).to.deep.equal(["CAT-001", "CAT-002", "CAT-003"]);
 	});
 
 	test("Success outcome 4 - cats whose status changed from healthy is included", () => {
@@ -365,19 +357,18 @@ describe("Success and Error outcomes from user story 4", () => {
 		newRegistry.changeStatus("CAT-001", "monitor");
 		newRegistry.changeStatus("CAT-002", "needs-vet");
 
-		expect(
-			newRegistry
-				.catsNeedingAttention("first-floor-carpark")
-				.map((cat: Cat) => cat.getId()),
-		).to.deep.equal(["CAT-001", "CAT-002"]);
+		expect(newRegistry.catsNeedingAttention("first-floor-carpark").map((cat: Cat) => cat.getId())).to.deep.equal([
+			"CAT-001",
+			"CAT-002",
+		]);
 
 		newRegistry.changeStatus("CAT-003", "needs-vet");
 
-		expect(
-			newRegistry
-				.catsNeedingAttention("first-floor-carpark")
-				.map((cat: Cat) => cat.getId()),
-		).to.deep.equal(["CAT-001", "CAT-002", "CAT-003"]);
+		expect(newRegistry.catsNeedingAttention("first-floor-carpark").map((cat: Cat) => cat.getId())).to.deep.equal([
+			"CAT-001",
+			"CAT-002",
+			"CAT-003",
+		]);
 	});
 });
 
@@ -389,7 +380,9 @@ describe("Testing removeMed", () => {
 		newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
 		newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
 
-		expect(() => newRegistry.removeMed("CAT-001", "Probiotic")).to.throw("No medication with this name is prescribed for this cat");
+		expect(() => newRegistry.removeMed("CAT-001", "Probiotic")).to.throw(
+			"No medication with this name is prescribed for this cat",
+		);
 	});
 
 	test("Removing med when it is prescribed for a cat", () => {
@@ -403,9 +396,7 @@ describe("Testing removeMed", () => {
 
 		const meds: Med[] = newRegistry.getMedArray("CAT-001");
 
-		expect(meds.map((med: Med) => med.getName())).to.deep.equal([
-			"Painkiller",
-		]);
+		expect(meds.map((med: Med) => med.getName())).to.deep.equal(["Painkiller"]);
 	});
 
 	test("Removing med for non-existent cat", () => {
@@ -415,7 +406,9 @@ describe("Testing removeMed", () => {
 		newRegistry.addMed("CAT-001", "Antibiotic", 2, "with food");
 		newRegistry.addMed("CAT-001", "Painkiller", 2, "with food");
 
-		expect(() => newRegistry.removeMed("CAT-099", "Antibiotic")).to.throw("Cat with this id does not exist in the registry");
+		expect(() => newRegistry.removeMed("CAT-099", "Antibiotic")).to.throw(
+			"Cat with this id does not exist in the registry",
+		);
 	});
 });
 
@@ -433,7 +426,9 @@ describe("Testing changeLocation", () => {
 		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 		newRegistry.addCat("CAT-002", "Oyen", "first-floor-carpark");
 
-		expect(() => newRegistry.changeLocation("CAT-099", "second-floor-carpark")).to.throw("Cat with this id does not exist in the registry");
+		expect(() => newRegistry.changeLocation("CAT-099", "second-floor-carpark")).to.throw(
+			"Cat with this id does not exist in the registry",
+		);
 	});
 
 	test("Changing location for cat in registry", () => {
@@ -443,9 +438,7 @@ describe("Testing changeLocation", () => {
 
 		newRegistry.changeLocation("CAT-001", "second-floor-carpark");
 
-		expect(newRegistry.getCat("CAT-001").getLocation()).to.equal(
-			"second-floor-carpark",
-		);
+		expect(newRegistry.getCat("CAT-001").getLocation()).to.equal("second-floor-carpark");
 	});
 });
 
@@ -493,14 +486,11 @@ describe("Mutation related tests", () => {
 		newRegistry.changeStatus("CAT-001", "monitor");
 		newRegistry.changeStatus("CAT-002", "needs-vet");
 
-		const catsAttention: Cat[] =
-			newRegistry.catsNeedingAttention("first-floor-carpark");
+		const catsAttention: Cat[] = newRegistry.catsNeedingAttention("first-floor-carpark");
 
 		catsAttention.pop();
 
-		expect(
-			newRegistry.catsNeedingAttention("first-floor-carpark"),
-		).to.have.length(2);
+		expect(newRegistry.catsNeedingAttention("first-floor-carpark")).to.have.length(2);
 	});
 });
 

@@ -1,43 +1,43 @@
 import { Status } from "./cat";
 
 type ParsedCat = {
-    id: string;
-    name: string;
-    location: string;
-}
+	id: string;
+	name: string;
+	location: string;
+};
 
 type ParsedMed = {
-    name: string;
-    dosage: number;
-    instructions: string;
-}
+	name: string;
+	dosage: number;
+	instructions: string;
+};
 
 /**
  * Checks if given value is a string
- * 
+ *
  * @param {unknown} value one field of the entered info
  * @param {string} name the name of the value
  * @returns {string} the value if it is a non empty string or error otherwise
-*/
+ */
 export function isString(value: unknown, name: string): string {
-    if (typeof value !== "string" || value === "") {
-        throw new Error(name + " must be a non empty string");
-    }
-    return value;
+	if (typeof value !== "string" || value === "") {
+		throw new Error(name + " must be a non empty string");
+	}
+	return value;
 }
 
 /**
- * Checks if given value is a whole number 
- * 
+ * Checks if given value is a whole number
+ *
  * @param {unknown} value one field of the entered info
  * @param {string} name the name of the value
  * @returns {string} the value if it is a whole number or error otherwise
-*/
+ */
 export function isWholeNum(value: unknown, name: string): number {
-    if (typeof value !== "number" || value % 1 !== 0 || value <= 0) {
-        throw new Error(name + " must be a whole number > 0");
-    }
-    return value;
+	if (typeof value !== "number" || value % 1 !== 0 || value <= 0) {
+		throw new Error(name + " must be a whole number > 0");
+	}
+	return value;
 }
 
 /**
@@ -46,10 +46,14 @@ export function isWholeNum(value: unknown, name: string): number {
  * @returns the Status if given a valid Status or error otherwise
  */
 export function statusValid(value: unknown): Status {
-    if (value !== "healthy" && value !== "monitor" && value !== "needs-vet") {
-        throw new Error("Status must be one of healthy, monitor, or needs-vet");
-    }
-    return value;
+	if (value !== "healthy" && value !== "monitor" && value !== "needs-vet") {
+		throw new Error("Status must be one of healthy, monitor, or needs-vet");
+	}
+	return value;
+}
+
+export function isStatus(something: unknown): boolean {
+	return something === "healthy" || something === "monitor" || something === "needs-vet";
 }
 
 /**
@@ -58,34 +62,33 @@ export function statusValid(value: unknown): Status {
  * @returns an object containing the id, name, and location of the cat or error if enterted info is invalid
  */
 export function parseCat(body: unknown): ParsedCat {
-    if (typeof body !== "object" || body === null || Array.isArray(body)) {
-        throw new Error("body must be a JSON object with id, name, and location");
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		throw new Error("body must be a JSON object with id, name, and location");
 	}
-    
-    const fields: Record<string, unknown> = { ...body };
-    const strId = isString(fields.id, "Id");
-    const strName = isString(fields.name, "Name");
-    const strLocation = isString(fields.location, "Location");
 
-    return { id: strId, name: strName, location: strLocation };  
+	const fields: Record<string, unknown> = { ...body };
+	const strId = isString(fields.id, "Id");
+	const strName = isString(fields.name, "Name");
+	const strLocation = isString(fields.location, "Location");
+
+	return { id: strId, name: strName, location: strLocation };
 }
 
 /**
  * Checks if the entered medication's name, dosage, and instructions are valid
  * @param body the entered id, name, and location
- * @returns an object containing the name, dosage, and instructions of the med 
+ * @returns an object containing the name, dosage, and instructions of the med
  * or error if enterted info is invalid
  */
 export function parseMed(body: unknown): ParsedMed {
-    if (typeof body !== "object" || body === null || Array.isArray(body)) {
-        throw new Error("body must be a JSON object with name, dosage, and instructions");
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		throw new Error("body must be a JSON object with name, dosage, and instructions");
 	}
 
-    const fields: Record<string, unknown> = { ...body };
-    const strName = isString(fields.name, "Name");
-    const numDosage = isWholeNum(fields.dosage, "Dosage");
-    const strInstructions = isString(fields.instructions, "Instructions");
+	const fields: Record<string, unknown> = { ...body };
+	const strName = isString(fields.name, "Name");
+	const numDosage = isWholeNum(fields.dosage, "Dosage");
+	const strInstructions = isString(fields.instructions, "Instructions");
 
-    return { name: strName, dosage: numDosage, instructions: strInstructions };
+	return { name: strName, dosage: numDosage, instructions: strInstructions };
 }
-

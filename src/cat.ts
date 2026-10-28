@@ -6,7 +6,7 @@ export type Status = "healthy" | "monitor" | "needs-vet";
 
 /**
  * The Cat Class. A specific cat in the colony.
- * 
+ *
  * INVARIANTS:
  * - id cannot be empty
  * - name cannot be empty
@@ -24,7 +24,7 @@ export class Cat {
 		return this.medication.find((med: Med) => med.getName() === name);
 	}
 
-	public constructor (id: string, name: string, location: string) {
+	public constructor(id: string, name: string, location: string) {
 		if (id === "" || name === "" || location === "") {
 			throw new Error("id, name, and location cannot be empty");
 		}
@@ -58,30 +58,27 @@ export class Cat {
 	public getMed(name: string): Med {
 		const existsMed = this.findMed(name);
 		if (existsMed === undefined) {
-			throw new Error("This medication is not prescribed for this cat")
+			throw new Error("This medication is not prescribed for this cat");
 		}
 		return existsMed;
 	}
 	public addMed(name: string, dosage: number, instructions: string): void {
-			const newMed: Med = new Med(name, dosage, instructions);
-			if (this.findMed(newMed.getName()) === undefined) {
-					this.medication.push(newMed);
-				} else {
-					throw new Error("This medication is already prescribed for this cat")
-				}
-			}
+		const newMed: Med = new Med(name, dosage, instructions);
+		if (this.findMed(newMed.getName()) === undefined) {
+			this.medication.push(newMed);
+		} else {
+			throw new Error("This medication is already prescribed for this cat");
+		}
+	}
 	public removeMed(name: string): void {
-		const existsMed = this.findMed(name)
+		const existsMed = this.findMed(name);
 		if (existsMed === undefined) {
 			throw new Error("No medication with this name is prescribed for this cat");
 		}
 		const i: number = this.medication.indexOf(existsMed);
 		this.medication.splice(i, 1);
-		}
+	}
 	public getMedArray(): Med[] {
 		return this.medication.slice();
 	}
 }
-
-
-

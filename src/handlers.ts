@@ -1,7 +1,7 @@
-import { HttpRequest, HttpResponse, respond, fail } from "./server/framework/router";
-import { AppService } from "./server/service";
-import { parseCat, statusValid, isString, parseMed } from "./validate";
+import { fail, HttpRequest, HttpResponse, respond } from "./server/framework/router";
 import { saveRegistry } from "./server/persistence";
+import { AppService } from "./server/service";
+import { isString, parseCat, parseMed, statusValid } from "./validate";
 
 /**
  * Gets all cats from the registry
@@ -10,10 +10,10 @@ import { saveRegistry } from "./server/persistence";
  * @returns {HttpResponse} 200 with list of cats. the list can be empty
  */
 export function getAllCats(_request: HttpRequest, service: AppService): HttpResponse {
-    const cats = service.registry.getAllCats();
+	const cats = service.registry.getAllCats();
 
-    return respond(200, cats);
-} 
+	return respond(200, cats);
+}
 
 /**
  * Get a single cat from the registry
@@ -23,220 +23,207 @@ export function getAllCats(_request: HttpRequest, service: AppService): HttpResp
  * 500 if server error
  */
 export function getCat(request: HttpRequest, service: AppService): HttpResponse {
-    try {
-        const cat = service.registry.getCat(request.params.id);
-        return respond(200, cat);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-       return fail(500, "Unexpected server error"); 
-    }
+	try {
+		const cat = service.registry.getCat(request.params.id);
+		return respond(200, cat);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 }
 
 /**
  * Adds a single cat to the registry
  * @param request the HttpRequest
  * @param service the AppService
- * @returns {HttpResponse} 201 if valid cat info is posted, 400 if malformed cat info, 
+ * @returns {HttpResponse} 201 if valid cat info is posted, 400 if malformed cat info,
  * 409 if cat to be added already exists in registry
  */
 export async function addCat(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-    let parsedCat;
-    try {
-        parsedCat = parseCat(request.body); 
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(400, error.message);
-        }
-        return fail(500, "Unexpected server error"); 
-    }
+	let parsedCat;
+	try {
+		parsedCat = parseCat(request.body);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    try {
-        service.registry.addCat(parsedCat.id, parsedCat.name, parsedCat.location);
-    }  
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(409, error.message);
-        }
-        return fail(500, "Unexpected server error"); 
-    }
+	try {
+		service.registry.addCat(parsedCat.id, parsedCat.name, parsedCat.location);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(409, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    const saved = await saveRegistry(service.registry, service.path);
-    if (!saved.ok) {
-        return fail(500, saved.error);
-    }
-    return respond(201, parsedCat);  
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+	return respond(201, parsedCat);
 }
 
 /**
  * Changes health status of a cat in the registry
  * @param request the HttpRequest
  * @param service the AppService
- * @returns {HttpResponse} 200 if entered id and status are valid, 400 if malformed id or status, 
+ * @returns {HttpResponse} 200 if entered id and status are valid, 400 if malformed id or status,
  * 404 if cat does not exist in registry
  */
 export async function changeStatus(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-    let parsedStatus;
-    try {
-         parsedStatus = statusValid(request.body);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(400, error.message);
-        }
-        return fail(500, "Unexpected server error"); 
-    }
+	let parsedStatus;
+	try {
+		parsedStatus = statusValid(request.body);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    try {
-        service.registry.changeStatus(request.params.id, parsedStatus);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-        return fail(500, "Unexpected server error");
-    }
+	try {
+		service.registry.changeStatus(request.params.id, parsedStatus);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    const saved = await saveRegistry(service.registry, service.path);
-    if (!saved.ok) {
-        return fail(500, saved.error);
-    }
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
 
-    return respond (200, parsedStatus);
+	return respond(200, parsedStatus);
 }
 
 /**
  * Changes location of a cat in the registry
  * @param request the HttpRequest
  * @param service the AppService
- * @returns {HttpResponse} 200 if entered location is valid, 400 if malformed location, 
+ * @returns {HttpResponse} 200 if entered location is valid, 400 if malformed location,
  * 404 if cat does not exist in registry
  */
 export async function changeLocation(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-    let parsedLocation;
-    try {
-         parsedLocation = isString(request.body, "Location");
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(400, error.message);
-        }
-        return fail(500, "Unexpected server error"); 
-    }
+	let parsedLocation;
+	try {
+		parsedLocation = isString(request.body, "Location");
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    try {
-        service.registry.changeLocation(request.params.id, parsedLocation);  
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-        return fail(500, "Unexpected server error");
-    }
+	try {
+		service.registry.changeLocation(request.params.id, parsedLocation);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    const saved = await saveRegistry(service.registry, service.path);
-    if (!saved.ok) {
-        return fail(500, saved.error);
-    }
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
 
-    return respond (200, parsedLocation);
+	return respond(200, parsedLocation);
 }
 
 /**
  * Get medication of a cat in the registry
  * @param request the HttpRequest
  * @param service the AppService
- * @returns {HttpResponse} 200 if entered med name is valid, 
+ * @returns {HttpResponse} 200 if entered med name is valid,
  * 404 if cat does not exist in registry
  */
 export function getMed(request: HttpRequest, service: AppService): HttpResponse {
-    try {
-        const med = service.registry.getMed(request.params.id, request.params.med);
-        return respond (200, med);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-       return fail(500, "Unexpected server error"); 
-    }
+	try {
+		const med = service.registry.getMed(request.params.id, request.params.med);
+		return respond(200, med);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 }
 
 /**
  * Adds medication of a cat in the registry
  * @param request the HttpRequest
  * @param service the AppService
- * @returns {HttpResponse} 201 if entered med name, dosage, instructions are valid, 400 med name is not a string, dosage <= 0, or instructions not a string 
+ * @returns {HttpResponse} 201 if entered med name, dosage, instructions are valid, 400 med name is not a string, dosage <= 0, or instructions not a string
  * 404 if cat does not exist in registry, 409 if medication already exists in the med array of cat
  */
 export async function addMed(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-    let parsedMed;
-    try {
-         parsedMed = parseMed(request.body);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(400, error.message);
-        }
-        return fail(500, "Unexpected server error"); 
-    }
+	let parsedMed;
+	try {
+		parsedMed = parseMed(request.body);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    try {
-        service.registry.getCat(request.params.id);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-       return fail(500, "Unexpected server error"); 
-    }
+	try {
+		service.registry.getCat(request.params.id);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    try {
-        service.registry.addMed(request.params.id, parsedMed.name, parsedMed.dosage, parsedMed.instructions);   
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(409, error.message);
-        }
-        return fail(500, "Unexpected server error");
-    }
+	try {
+		service.registry.addMed(request.params.id, parsedMed.name, parsedMed.dosage, parsedMed.instructions);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(409, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    const saved = await saveRegistry(service.registry, service.path);
-    if (!saved.ok) {
-        return fail(500, saved.error);
-    }
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
 
-    return respond (201, parsedMed);
+	return respond(201, parsedMed);
 }
 
 /**
  * Removes a medication of a cat in the registry
  * @param request the HttpRequest
  * @param service the AppService
- * @returns {HttpResponse} 200 if entered med name exists in the cats med array, 
+ * @returns {HttpResponse} 200 if entered med name exists in the cats med array,
  * 404 if cat does not exist in registry
  */
 export async function removeMed(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-    try {
-        service.registry.removeMed(request.params.id, request.params.med);
-       
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-        return fail(500, "Unexpected server error");
-    }
+	try {
+		service.registry.removeMed(request.params.id, request.params.med);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 
-    const saved = await saveRegistry(service.registry, service.path);
-    if (!saved.ok) {
-        return fail(500, saved.error);
-    }
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
 
-     return respond (200, request.params.med);
+	return respond(200, request.params.med);
 }
 
 /**
@@ -246,17 +233,16 @@ export async function removeMed(request: HttpRequest, service: AppService): Prom
  * @returns {HttpResponse} 200 with the medication array of the cat, 404 if cat does not exist
  */
 export function getMedArray(request: HttpRequest, service: AppService): HttpResponse {
-    try {
-        const medArray = service.registry.getMedArray(request.params.id);
+	try {
+		const medArray = service.registry.getMedArray(request.params.id);
 
-        return respond(200, medArray);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(404, error.message);
-        }
-    return fail(500, "Unexpected server error");
-} 
+		return respond(200, medArray);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 }
 
 /**
@@ -266,9 +252,8 @@ export function getMedArray(request: HttpRequest, service: AppService): HttpResp
  * @returns {HttpResponse} 200 with list of cats. the list can be empty
  */
 export function prescribedMed(request: HttpRequest, service: AppService): HttpResponse {
-    const cats = service.registry.prescribedMed(request.params.med);
-    return respond(200, cats);
-    
+	const cats = service.registry.prescribedMed(request.params.med);
+	return respond(200, cats);
 }
 
 /**
@@ -278,16 +263,13 @@ export function prescribedMed(request: HttpRequest, service: AppService): HttpRe
  * @returns {HttpResponse} 200 with list of cats. the list can be empty. 400 if location is an empty string
  */
 export function catsNeedingAttention(request: HttpRequest, service: AppService): HttpResponse {
-    try {
-        const catsAttention = service.registry.catsNeedingAttention(request.params.location);
-        return respond(200, catsAttention);
-    }
-    catch (error) {
-        if (error instanceof Error) {
-            return fail(400, error.message);
-        }
-        return fail(500, "Unexpected server error");
-    }
+	try {
+		const catsAttention = service.registry.catsNeedingAttention(request.params.location);
+		return respond(200, catsAttention);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
 }
-
-

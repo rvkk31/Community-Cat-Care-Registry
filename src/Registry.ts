@@ -1,7 +1,6 @@
 import { Cat, type Status } from "./cat";
 import { Med } from "./Med";
 
-
 /**
  * Registry class. Any number of Cats in a colony can then be added
  * to the registry.
@@ -17,28 +16,28 @@ export class Registry {
 		return this.catArray.find((cat: Cat) => cat.getId() === id);
 	}
 	private requireCat(id: string): Cat {
-    const cat: Cat | undefined = this.findCat(id);
+		const cat: Cat | undefined = this.findCat(id);
 
-    if (cat === undefined) {
-        throw new Error("Cat with this id does not exist in the registry");
-    }
-    return cat;
+		if (cat === undefined) {
+			throw new Error("Cat with this id does not exist in the registry");
+		}
+		return cat;
 	}
 	public addCat(id: string, name: string, location: string): void {
-			const newCat = new Cat(id, name, location);
-			const newCatId = newCat.getId();
-			if (this.findCat(newCatId) === undefined) {
-				this.catArray.push(newCat);
-			} else {
-				throw new Error("Cat with this id already exists in registry")
-			}
+		const newCat = new Cat(id, name, location);
+		const newCatId = newCat.getId();
+		if (this.findCat(newCatId) === undefined) {
+			this.catArray.push(newCat);
+		} else {
+			throw new Error("Cat with this id already exists in registry");
 		}
+	}
 	public changeStatus(id: string, status: Status): void {
-			this.requireCat(id).changeHealthStatus(status);
-		}
+		this.requireCat(id).changeHealthStatus(status);
+	}
 	public changeLocation(id: string, location: string): void {
-			this.requireCat(id).changeLocation(location);
-		} 
+		this.requireCat(id).changeLocation(location);
+	}
 	public getMed(id: string, name: string): Med {
 		return this.requireCat(id).getMed(name);
 	}
@@ -57,11 +56,11 @@ export class Registry {
 	public getAllCats(): Cat[] {
 		return this.catArray.slice();
 	}
-    /**
-     * Returns list of cats prescribed the medication
-     * @param name the name of the medication
-     * @returns list of cats prescribed the medication
-     */
+	/**
+	 * Returns list of cats prescribed the medication
+	 * @param name the name of the medication
+	 * @returns list of cats prescribed the medication
+	 */
 	public prescribedMed(name: string): Cat[] {
 		const catsWithMed: Cat[] = [];
 		for (const cat of this.catArray) {
@@ -77,7 +76,9 @@ export class Registry {
 			throw new Error("Location cannot be empty");
 		}
 		const catsAtLocation = this.catArray.filter((cat: Cat) => cat.getLocation() === location);
-		const catsRequiringAttention = catsAtLocation.filter((cat: Cat) => cat.getHealthStatus() === "monitor" || cat.getHealthStatus() === "needs-vet");
+		const catsRequiringAttention = catsAtLocation.filter(
+			(cat: Cat) => cat.getHealthStatus() === "monitor" || cat.getHealthStatus() === "needs-vet",
+		);
 		return catsRequiringAttention;
 	}
 }
