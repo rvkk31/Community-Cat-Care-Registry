@@ -10,6 +10,7 @@ import { Registry } from "../Registry";
  */
 export type AppService = {
 	registry: Registry;
+	path: string;
 };
 
 /**
@@ -20,5 +21,5 @@ export type AppService = {
  * @returns the service handlers will be given
  */
 export function startService(): AppService/** Promise<AppService>*/  {
-	return { registry: new Registry() }
+	return { registry: new Registry(), path: "data/registry.json" };
 }
