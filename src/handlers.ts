@@ -263,13 +263,9 @@ export function prescribedMed(request: HttpRequest, service: AppService): HttpRe
  * @returns {HttpResponse} 200 with list of cats. the list can be empty. 400 if location is an empty string
  */
 export function catsNeedingAttention(request: HttpRequest, service: AppService): HttpResponse {
-	try {
-		const catsAttention = service.registry.catsNeedingAttention(request.params.location);
+	if(request.query.location !== undefined && request.query.location !== "") {
+        const catsAttention = service.registry.catsNeedingAttention(request.query.location);
 		return respond(200, catsAttention);
-	} catch (error) {
-		if (error instanceof Error) {
-			return fail(400, error.message);
-		}
-		return fail(500, "Unexpected server error");
-	}
+    }
+    return fail(400, "location cannot be empty");	
 }

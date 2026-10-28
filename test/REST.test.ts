@@ -242,6 +242,73 @@ describe("User Story 3", () => {
     });
 })
 
+describe("User story 4", () => {
+    test("Success outcome from user story 4 - 2 of 3 cats need attention", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "carpark");
+        service.registry.addCat("CAT-003", "Mimi", "carpark");
+        service.registry.changeStatus("CAT-001", "monitor");
+        service.registry.changeStatus("CAT-002", "needs-vet");
+        const response = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.have.length(2);
+    });
+
+    test("Success outcome from user story 4 - all cats healthy", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "carpark");
+        service.registry.addCat("CAT-003", "Mimi", "carpark");
+        const response = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal([]);
+    });
+
+    test("Success outcome from user story 4 - all cats need attention", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "carpark");
+        service.registry.addCat("CAT-003", "Mimi", "carpark");
+        service.registry.changeStatus("CAT-001", "monitor");
+        service.registry.changeStatus("CAT-002", "needs-vet");
+        service.registry.changeStatus("CAT-003", "needs-vet");
+        const response = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.have.length(3);
+    });
+
+    test("Success outcome from user story 4 - health status change for cat", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "carpark");
+        service.registry.addCat("CAT-003", "Mimi", "carpark");
+        const response1 = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+
+        expect(response1.status).to.equal(200);
+        expect(response1.body).to.have.length(0);
+
+        service.registry.changeStatus("CAT-001", "monitor");
+        const response2 = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+
+        expect(response2.status).to.equal(200);
+        expect(response2.body).to.have.length(1); 
+    });
+
+    test("Error outcome from user story 4 - empty location", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.changeStatus("CAT-001", "monitor");
+        const response = await dispatch(routes, service, "GET", "/cats/attention?location=", undefined);
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");   
+    });
+})
+
 
 
 

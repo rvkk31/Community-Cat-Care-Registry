@@ -1,6 +1,7 @@
 import {
 	addCat,
 	addMed,
+	catsNeedingAttention,
 	changeLocation,
 	changeStatus,
 	getAllCats,
@@ -20,6 +21,7 @@ import type { AppService } from "./service";
 export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "GET", pattern: "/cats", handler: getAllCats },
+	{ method: "GET", pattern: "/cats/attention", handler: catsNeedingAttention },
 	{ method: "GET", pattern: "/cats/:id", handler: getCat },
 	{ method: "POST", pattern: "/cats", handler: addCat },
 	{ method: "PUT", pattern: "/cats/:id/status", handler: changeStatus },
@@ -28,8 +30,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/cats/:id/med", handler: addMed },
 	{ method: "DELETE", pattern: "/cats/:id/meds/:med", handler: removeMed },
 	{ method: "GET", pattern: "/cats/:id/meds", handler: getMedArray },
-	{ method: "GET", pattern: "/meds/:med/cats", handler: prescribedMed },
-	{ method: "GET", pattern: "/cats/:location/attention", handler: prescribedMed },
+	{ method: "GET", pattern: "/meds/:med/cats", handler: prescribedMed }
 ];
 
 /**
