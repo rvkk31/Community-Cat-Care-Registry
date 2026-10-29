@@ -20,8 +20,7 @@ export type AppService = {
  *
  * @returns the service handlers will be given
  */
-export async function startService(): Promise<AppService> {
-	const path = "data/registry.json";
+export async function startService(path: string = "data/registry.json"): Promise<AppService> {
 	const result = await readJsonFile(path);
 	const newCatArr: CatObj[] = [];
 	const seenCatsIds: string[] = [];
@@ -78,7 +77,6 @@ export async function startService(): Promise<AppService> {
 			}
 		}
 	}
- 
+
 	return { registry: registry, path: path };
 }
- 

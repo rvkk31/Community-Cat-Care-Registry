@@ -30,7 +30,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/cats/:id/med", handler: addMed },
 	{ method: "DELETE", pattern: "/cats/:id/meds/:med", handler: removeMed },
 	{ method: "GET", pattern: "/cats/:id/meds", handler: getMedArray },
-	{ method: "GET", pattern: "/meds/:med/cats", handler: prescribedMed }
+	{ method: "GET", pattern: "/meds/:med/cats", handler: prescribedMed },
 ];
 
 /**
