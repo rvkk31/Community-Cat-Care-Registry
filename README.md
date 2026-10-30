@@ -134,12 +134,45 @@ As a community cat caregiver, I want previously saved cat information to be rest
 
 * Given that a saved registry file exists, when the file cannot be read, contains invalid data, or contains data that would violate the registry invariants, then the application reports an error instead of loading the invalid registry.
 
+### Story 7: Record Caregiver Visit Notes
 
+#### Statement
 
+As a community cat caregiver, I want to record observations and actions taken during visits to individual cats so that other caregivers can review previous visits and provide consistent care.
 
+#### Success Criteria
 
+* Given that a cat exists in the registry, when a caregiver records a visit note containing the date, observations, and care provided, then the note is added to that cat's visit history.
 
+* Given that a cat already has visit notes, when a caregiver adds another note, then the new note is saved without overwriting previous notes.
 
+* Given that a cat has recorded visit notes, when a caregiver views its visit history, then all notes are displayed in reverse chronological order, with the most recent first.
+
+#### Error Criteria
+
+* Given that a cat does not exist in the registry, when a caregiver attempts to add a visit note using that cat's ID, then the application reports an error and does not save the note.
+
+* Given that a caregiver is recording a visit note, when the observation field is empty or the date is invalid, then the application rejects the note and reports an error.
+
+### Story 8: Archive a Cat's Record
+
+#### Statement
+
+As a community cat caregiver, I want to archive the record of a cat that has permanently left the colony so that the active registry remains up to date while preserving the cat's historical information.
+
+#### Success Criteria
+
+* Given that a cat exists in the registry, when a caregiver archives its record and provides a reason, then the cat is marked as archived and removed from the active registry.
+
+* Given that a cat has been archived, when a caregiver views the active registry or searches for cats needing attention, then the archived cat is excluded from the results.
+
+* Given that a cat has been archived, when a caregiver accesses its archived record, then the cat's previous health status, medications, and care history remain available for review.
+
+#### Error Criteria
+
+* Given that a cat does not exist in the registry, when a caregiver attempts to archive its record, then the application reports an error and leaves the registry unchanged.
+
+* Given that a cat has already been archived, when a caregiver attempts to archive the same cat again, then the application reports an error and does not create a duplicate archived record.
 
 
 
