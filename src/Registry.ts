@@ -7,14 +7,29 @@ import { Med } from "./Med";
  *
  * INVARIANTS:
  * - No two cats in the registry have the same id
- * - Satisfies the invariants for Cat and Med
+ * - Every Cat in registry Satisfies the invariants for Cat
+ * - Every Med in Cat satisfies the invariants for Med
  */
 export class Registry {
 	private catArray: Cat[] = [];
 
+	/**
+	 * Finds a cat in the registry by its unique ID.
+	 *
+	 * @param {string} id the ID of the cat to find
+	 * @returns {Cat | undefined} the matching cat, or undefined
+	 * if no cat with the given ID exists
+	 */
 	private findCat(id: string): Cat | undefined {
 		return this.catArray.find((cat: Cat) => cat.getId() === id);
 	}
+	/**
+	 * Retrieves a cat from the registry, requiring that it exists.
+	 *
+	 * @param {string} id the ID of the cat to retrieve
+	 * @returns {Cat} the cat with the given ID
+	 * @throws {Error} if no cat with the given ID exists
+	 */
 	private requireCat(id: string): Cat {
 		const cat: Cat | undefined = this.findCat(id);
 
@@ -23,6 +38,16 @@ export class Registry {
 		}
 		return cat;
 	}
+	/**
+	 * Adds a new cat to the registry.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @param {string} name the name of the cat
+	 * @param {string} location the usual location of the cat
+	 * @returns {void} adds the new cat to the registry
+	 * @throws {Error} if id, name, or location is empty,
+	 * or if another cat with the same ID already exists
+	 */
 	public addCat(id: string, name: string, location: string): void {
 		const newCat = new Cat(id, name, location);
 		const newCatId = newCat.getId();
@@ -32,34 +57,104 @@ export class Registry {
 			throw new Error("Cat with this id already exists in registry");
 		}
 	}
+	/**
+	 * Changes the health status of a cat in the registry.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @param {Status} status the new health status of the cat
+	 * @returns {void} updates the cat's health status
+	 * @throws {Error} if no cat with the given ID exists
+	 */
 	public changeStatus(id: string, status: Status): void {
 		this.requireCat(id).changeHealthStatus(status);
 	}
+	/**
+	 * Changes the recorded location of a cat in the registry.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @param {string} location the new location of the cat
+	 * @returns {void} updates the cat's recorded location
+	 * @throws {Error} if no cat with the given ID exists,
+	 * or if the new location is empty
+	 */
 	public changeLocation(id: string, location: string): void {
 		this.requireCat(id).changeLocation(location);
 	}
+	/**
+	 * Gets a specific medication prescribed to a cat.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @param {string} name the name of the medication
+	 * @returns {Med} the medication with the given name
+	 * @throws {Error} if the cat does not exist,
+	 * or if the medication is not prescribed for that cat
+	 */
 	public getMed(id: string, name: string): Med {
 		return this.requireCat(id).getMed(name);
 	}
+	/**
+	 * Adds a medication to a cat in the registry.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @param {string} name the name of the medication
+	 * @param {number} dosage the number of times per day to give the medication
+	 * @param {string} instructions instructions for administering the medication
+	 * @returns {void} adds the medication to the specified cat
+	 * @throws {Error} if the cat does not exist, name or instructions
+	 * is empty, dosage is <= 0, or the cat already has a medication
+	 * with the same name
+	 */
 	public addMed(id: string, name: string, dosage: number, instructions: string): void {
 		this.requireCat(id).addMed(name, dosage, instructions);
 	}
+	/**
+	 * Removes a medication from a cat in the registry.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @param {string} name the name of the medication to remove
+	 * @returns {void} removes the medication from the specified cat
+	 * @throws {Error} if the cat does not exist,
+	 * or if the medication is not prescribed for that cat
+	 */
 	public removeMed(id: string, name: string): void {
 		this.requireCat(id).removeMed(name);
 	}
+	/**
+	 * Gets all medications prescribed to a specific cat.
+	 *
+	 * @param {string} id the unique ID of the cat
+	 * @returns {Med[]} a shallow copy of the cat's medication array,
+	 * or an empty array if the cat has no medications
+	 * @throws {Error} if no cat with the given ID exists
+	 */
 	public getMedArray(id: string): Med[] {
 		return this.requireCat(id).getMedArray();
 	}
+	/**
+	 * Gets a cat from the registry using its unique ID.
+	 *
+	 * @param {string} id the unique ID of the cat to retrieve
+	 * @returns {Cat} the cat with the given ID
+	 * @throws {Error} if no cat with the given ID exists
+	 */
 	public getCat(id: string): Cat {
 		return this.requireCat(id);
 	}
+	/**
+	 * Gets all cats currently registered in the colony.
+	 *
+	 * @returns {Cat[]} a shallow copy of the array containing all
+	 * registered cats, or an empty array if the registry is empty
+	 */
 	public getAllCats(): Cat[] {
 		return this.catArray.slice();
 	}
 	/**
-	 * Returns list of cats prescribed the medication
-	 * @param name the name of the medication
-	 * @returns list of cats prescribed the medication
+	 * Finds all cats in the registry prescribed a given medication.
+	 *
+	 * @param {string} name the name of the medication to search for
+	 * @returns {Cat[]} an array of cats prescribed the medication,
+	 * or an empty array if no cats are prescribed that medication
 	 */
 	public prescribedMed(name: string): Cat[] {
 		const catsWithMed: Cat[] = [];
@@ -71,6 +166,16 @@ export class Registry {
 		}
 		return catsWithMed;
 	}
+	/**
+	 * Finds all cats at a given location that need additional attention.
+	 * A cat needs attention if its health status is "monitor" or "needs-vet".
+	 *
+	 * @param {string} location the location of the cats to search
+	 * @returns {Cat[]} an array of cats at the given location with
+	 * health status "monitor" or "needs-vet", or an empty array if
+	 * no cats at that location need attention
+	 * @throws {Error} if the given location is empty
+	 */
 	public catsNeedingAttention(location: string): Cat[] {
 		if (location === "") {
 			throw new Error("Location cannot be empty");

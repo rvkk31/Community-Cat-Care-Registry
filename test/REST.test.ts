@@ -384,62 +384,62 @@ describe("User story 5 & 6 - Persistence", () => {
 	});
 
 	test("Error outcome - saved cat has invalid data", async () => {
-    const invalidData = [
-        {
-            id: "CAT-001",
-            name: "",
-            location: "Carpark",
-            healthStatus: "healthy",
-            meds: [],
-        },
-    ];
-    await writeFile(path, JSON.stringify(invalidData));
+		const invalidData = [
+			{
+				id: "CAT-001",
+				name: "",
+				location: "Carpark",
+				healthStatus: "healthy",
+				meds: [],
+			},
+		];
+		await writeFile(path, JSON.stringify(invalidData));
 
-    let threw = false;
+		let threw = false;
 
-    try {
-        await startService(path);
-    } catch {
-        threw = true;
-    }
+		try {
+			await startService(path);
+		} catch {
+			threw = true;
+		}
 
-    expect(threw).to.equal(true);
-});
+		expect(threw).to.equal(true);
+	});
 
-test("Error outcome - saved cat has duplicate medications", async () => {
-    const invalidData = [
-        {
-            id: "CAT-001",
-            name: "Ash",
-            location: "Carpark",
-            healthStatus: "monitor",
-            meds: [
-                {
-                    name: "Antibiotic",
-                    dosage: 2,
-                    instructions: "with food",
-                },
-                {
-                    name: "Antibiotic",
-                    dosage: 1,
-                    instructions: "in the morning",
-                },
-            ],
-        },
-    ];
+	test("Error outcome - saved cat has duplicate medications", async () => {
+		const invalidData = [
+			{
+				id: "CAT-001",
+				name: "Ash",
+				location: "Carpark",
+				healthStatus: "monitor",
+				meds: [
+					{
+						name: "Antibiotic",
+						dosage: 2,
+						instructions: "with food",
+					},
+					{
+						name: "Antibiotic",
+						dosage: 1,
+						instructions: "in the morning",
+					},
+				],
+			},
+		];
 
-    await writeFile(path, JSON.stringify(invalidData));
+		await writeFile(path, JSON.stringify(invalidData));
 
-    let threw = false;
+		let threw = false;
 
-    try {
-        await startService(path);
-    } catch {
-        threw = true;
-    }
+		try {
+			await startService(path);
+		} catch {
+			threw = true;
+		}
 
-    expect(threw).to.equal(true);
-});
+		expect(threw).to.equal(true);
+	});
 
 	test("Error outcome user story 6 - loading invalid JSON", async () => {
 		await writeFile(path, "this is not valid json");
@@ -454,4 +454,4 @@ test("Error outcome - saved cat has duplicate medications", async () => {
 
 		expect(threw).to.equal(true);
 	});
-}); 
+});

@@ -24,7 +24,7 @@ export async function startService(path: string = "data/registry.json"): Promise
 	const result = await readJsonFile(path);
 	const newCatArr: CatObj[] = [];
 	const seenCatsIds: string[] = [];
-	
+
 	if (!result.ok) {
 		throw new Error(result.error);
 	}
