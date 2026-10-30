@@ -24,8 +24,7 @@ export async function startService(path: string = "data/registry.json"): Promise
 	const result = await readJsonFile(path);
 	const newCatArr: CatObj[] = [];
 	const seenCatsIds: string[] = [];
-	const seenMed: string[] = [];
-
+	
 	if (!result.ok) {
 		throw new Error(result.error);
 	}
@@ -52,10 +51,13 @@ export async function startService(path: string = "data/registry.json"): Promise
 			}
 			seenCatsIds.push(cat.id);
 			newCatArr.push(cat);
+		} else {
+			throw new Error("Saved data contains an invalid cat");
 		}
 	}
 	const registry = new Registry();
 	for (const newCat of newCatArr) {
+		const seenMed: string[] = [];
 		registry.addCat(newCat.id, newCat.name, newCat.location);
 		registry.changeStatus(newCat.id, newCat.healthStatus);
 		const catMeds = newCat.meds;
@@ -74,6 +76,8 @@ export async function startService(path: string = "data/registry.json"): Promise
 				}
 				seenMed.push(med.name);
 				registry.addMed(newCat.id, med.name, med.dosage, med.instructions);
+			} else {
+				throw new Error("Saved data contains an invalid medication");
 			}
 		}
 	}

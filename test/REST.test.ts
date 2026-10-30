@@ -383,7 +383,65 @@ describe("User story 5 & 6 - Persistence", () => {
 		expect(response.body).to.have.property("error").that.is.a("string");
 	});
 
-	test("Error outcome user story 6 - invalid JSON", async () => {
+	test("Error outcome - saved cat has invalid data", async () => {
+    const invalidData = [
+        {
+            id: "CAT-001",
+            name: "",
+            location: "Carpark",
+            healthStatus: "healthy",
+            meds: [],
+        },
+    ];
+    await writeFile(path, JSON.stringify(invalidData));
+
+    let threw = false;
+
+    try {
+        await startService(path);
+    } catch {
+        threw = true;
+    }
+
+    expect(threw).to.equal(true);
+});
+
+test("Error outcome - saved cat has duplicate medications", async () => {
+    const invalidData = [
+        {
+            id: "CAT-001",
+            name: "Ash",
+            location: "Carpark",
+            healthStatus: "monitor",
+            meds: [
+                {
+                    name: "Antibiotic",
+                    dosage: 2,
+                    instructions: "with food",
+                },
+                {
+                    name: "Antibiotic",
+                    dosage: 1,
+                    instructions: "in the morning",
+                },
+            ],
+        },
+    ];
+
+    await writeFile(path, JSON.stringify(invalidData));
+
+    let threw = false;
+
+    try {
+        await startService(path);
+    } catch {
+        threw = true;
+    }
+
+    expect(threw).to.equal(true);
+});
+
+	test("Error outcome user story 6 - loading invalid JSON", async () => {
 		await writeFile(path, "this is not valid json");
 
 		let threw = false;

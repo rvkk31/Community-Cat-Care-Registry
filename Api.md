@@ -121,7 +121,7 @@ Returns cats at a specified location whose health status is "monitor" or "needs-
 
 Routing note: Place the literal /cats/attention route before the variable /cats/:id route; otherwise, attention can be mistaken for a cat ID.
 
-### GET /catsPrescribedMed/:med
+### GET /meds/:med/cats
 
 Returns all cats prescribed a medication with the specified name.
 
