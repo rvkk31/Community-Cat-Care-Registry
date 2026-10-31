@@ -1,6 +1,25 @@
 ### CAT REGISTRY API
 
-Every response body is JSON. Every failure response has the body `{ "error": "<message>" }`, where the message says what was wrong.
+Every response body is JSON. 
+A cat object has the following shape:
+
+```json
+{
+  "id": "CAT-001",
+  "name": "Ash",
+  "location": "Carpark",
+  "healthstatus": "monitor",
+  "medication": [
+    {
+      "name": "Antibiotic",
+      "dosage": 2,
+      "instructions": "with food"
+    }
+  ]
+}
+```
+
+Every failure response has the body `{ "error": "<message>" }`, where the message says what was wrong. 
 
 ### GET /health
 
@@ -118,8 +137,6 @@ Returns cats at a specified location whose health status is "monitor" or "needs-
 * Success: 200 with an array of cat objects matching both the location and health-status conditions. Returns [] when no cats match.
 * Errors:
     * 400 with { "error": "location cannot be empty" } when location is missing or empty, e.g. GET /cats/attention?location=.
-
-Routing note: Place the literal /cats/attention route before the variable /cats/:id route; otherwise, attention can be mistaken for a cat ID.
 
 ### GET /meds/:med/cats
 
