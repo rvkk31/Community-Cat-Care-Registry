@@ -3,10 +3,8 @@ import { isStatus } from "../validate";
 import { type CatObj, readJsonFile } from "./persistence";
 
 /**
- * The state your handlers work on. Every handler receives this state.
- *
- * Currently, just a name. In Phase 2, you can make it contain any model
- * elements you need to share across your system.
+ * The state shared by the server's handlers.
+ * Contains the cat registry and the path used for persistence.
  */
 export type AppService = {
 	registry: Registry;
@@ -14,11 +12,14 @@ export type AppService = {
 };
 
 /**
- * Builds the service the server runs with. `start.ts` calls it
- * when the server is started. In Phase 2, load saved state from
- * disk here. Tests build their own AppService to control their state.
+ * Builds the service used by the server by loading the saved registry
+ * from a JSON file. If the file does not exist, an empty registry is created.
  *
- * @returns the service handlers will be given
+ * @param {string} path the path to the saved registry file
+ * @returns {Promise<AppService>} the service containing the restored
+ * registry and its file path
+ * @throws {Error} if the file cannot be read, contains invalid JSON,
+ * has invalid cat or medication data, or violates the registry invariants
  */
 export async function startService(path: string = "data/registry.json"): Promise<AppService> {
 	const result = await readJsonFile(path);
@@ -37,6 +38,8 @@ export async function startService(path: string = "data/registry.json"): Promise
 	}
 	for (const cat of catArr) {
 		if (
+			cat !== null &&
+       		typeof cat === "object" &&
 			typeof cat.id === "string" &&
 			cat.id !== "" &&
 			typeof cat.name === "string" &&
@@ -63,6 +66,8 @@ export async function startService(path: string = "data/registry.json"): Promise
 		const catMeds = newCat.meds;
 		for (const med of catMeds) {
 			if (
+				med !== null &&
+        		typeof med === "object" &&
 				typeof med.name === "string" &&
 				med.name !== "" &&
 				typeof med.dosage === "number" &&

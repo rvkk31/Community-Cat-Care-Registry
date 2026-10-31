@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { Med } from "./Med";
 
 /** The health status of a cat */

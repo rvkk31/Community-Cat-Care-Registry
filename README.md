@@ -126,7 +126,7 @@ As a community cat caregiver, I want previously saved cat information to be rest
 
 #### Success Criteria
 
-* Given that a valid saved cat registry exists, when the application starts, then the saved cats, their locations, health statuses, and medications are restored. Where the saved information for a cat is corrupted, that information is not displayed. 
+* Given that a valid saved cat registry exists, when the application starts, then the saved cats, their locations, health statuses, and medications are restored. 
 
 * Given that no saved registry exists, when the application starts for the first time, then it starts with an empty registry.
 
