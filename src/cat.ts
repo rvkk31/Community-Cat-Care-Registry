@@ -216,10 +216,22 @@ export class Cat {
 		return this.medicalNotes.getNotes();
 	}
 
+	/**
+ 	* Restores the general notes for the cat from saved data.
+ 	*
+ 	* @param {string[]} notes the saved general notes to restore
+ 	* @returns {void} restores the cat's general notes
+ 	*/
 	public restoreGenNotes(notes: string[]): void {
 		this.generalNotes.restoreNotes(notes);
 	}
 
+	/**
+ 	* Restores the medical notes for the cat from saved data.
+ 	*
+ 	* @param {string[]} notes the saved medical notes to restore
+ 	* @returns {void} restores the cat's medical notes
+ 	*/
 	public restoreMedNotes(notes: string[]): void {
 		this.medicalNotes.restoreNotes(notes);
 	}

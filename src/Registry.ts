@@ -253,10 +253,26 @@ export class Registry {
 		return this.requireCat(id).getMedNotes();
 	}
 
+	/**
+ 	* Restores the general notes for a cat from saved data.
+ 	*
+ 	* @param {string} id the unique ID of the cat
+ 	* @param {string[]} notes the saved general notes to restore
+ 	* @returns {void} restores the cat's general notes
+ 	* @throws {Error} if the cat does not exist in the registry
+ 	*/
 	public restoreGenNotes(id: string, notes: string[]): void {
 		this.requireCat(id).restoreGenNotes(notes);
 	}
 
+	/**
+ 	* Restores the medical notes for a cat from saved data.
+ 	*
+ 	* @param {string} id the unique ID of the cat
+ 	* @param {string[]} notes the saved medical notes to restore
+ 	* @returns {void} restores the cat's medical notes
+ 	* @throws {Error} if the cat does not exist in the registry
+ 	*/
 	public restoreMedNotes(id: string, notes: string[]): void {
 		this.requireCat(id).restoreMedNotes(notes);
 	}
