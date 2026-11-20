@@ -1,4 +1,5 @@
 import { Med } from "./Med";
+import { GeneralNotes, MedicalNotes } from "./Notes";
 
 /** The health status of a cat */
 export type Status = "healthy" | "monitor" | "needs-vet";
@@ -18,6 +19,8 @@ export class Cat {
 	private location: string;
 	private healthstatus: Status;
 	private medication: Med[];
+	private generalNotes: GeneralNotes = new GeneralNotes();
+	private medicalNotes: MedicalNotes = new MedicalNotes();
 
 	/**
 	 * Finds a medication by its name in the cat's medication array.
@@ -157,5 +160,59 @@ export class Cat {
 	 */
 	public getMedArray(): Med[] {
 		return this.medication.slice();
+	}
+	/**
+	 * Adds a general note for a cat
+	 *
+	 * @param {string} note the note to add
+	 * @returns {void} adds the general note for the cat
+	 */
+	public addGenNote(note: string): void {
+		this.generalNotes.addNote(note);
+	}
+	/**
+	 * Adds a medical note for a cat
+	 *
+	 * @param {string} note the note to add
+	 * @returns {void} adds the medical note for the cat
+	 */
+	public addMedNote(note: string): void {
+		this.medicalNotes.addNote(note);
+	}
+	/**
+	 * Removes a general note for a cat
+	 *
+	 * @param {number} num the note number to remove
+	 * @returns {void} removes the general note for the cat
+	 * @throws {Error} if no note with that number exists
+	 */
+	public removeGenNote(num: number): void {
+		this.generalNotes.removeNote(num);
+	}
+	/**
+	 * Removes a medical note for a cat
+	 *
+	 * @param {number} num the note number to remove
+	 * @returns {void} removes the medical note for the cat
+	 * @throws {Error} if no note with that number exists
+	 */
+	public removeMedNote(num: number): void {
+		this.medicalNotes.removeNote(num);
+	}
+	/**
+	 * Displays all general notes for the cat
+	 *
+	 * @returns {string} the general notes for the cat
+	 */
+	public getGenNotes(): string[] {
+		return this.generalNotes.getNotes();
+	}
+	/**
+	 * Displays all medical notes for the cat
+	 *
+	 * @returns {string} the medical notes for the cat
+	 */
+	public getMedNotes(): string[] {
+		return this.medicalNotes.getNotes();
 	}
 }
