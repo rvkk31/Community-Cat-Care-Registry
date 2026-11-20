@@ -158,7 +158,7 @@ export function getMed(request: HttpRequest, service: AppService): HttpResponse 
 }
 
 /**
- * Adds medication of a cat in the registry
+ * Adds medication to a cat in the registry
  * @param request the HttpRequest
  * @param service the AppService
  * @returns {HttpResponse} 201 if entered med name, dosage, instructions are valid, 400 med name is not a string, dosage <= 0, or instructions not a string
@@ -235,7 +235,6 @@ export async function removeMed(request: HttpRequest, service: AppService): Prom
 export function getMedArray(request: HttpRequest, service: AppService): HttpResponse {
 	try {
 		const medArray = service.registry.getMedArray(request.params.id);
-
 		return respond(200, medArray);
 	} catch (error) {
 		if (error instanceof Error) {
@@ -269,3 +268,38 @@ export function catsNeedingAttention(request: HttpRequest, service: AppService):
 	}
 	return fail(400, "location cannot be empty");
 }
+
+/**
+ * Adds a general note to a cat in the registry
+ * @param request the HttpRequest
+ * @param service the AppService
+ * @returns {HttpResponse} 201 if entered note is string, 400 if note is not a string,
+ * 404 if cat does not exist in registry
+ */
+export async function addGenNote(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	let parseNote = "";
+	try {
+		parseNote = isString(request.body, "General Note");
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		service.registry.addGenNote(request.params.id, parseNote)
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(201, parseNote); 
+}
+

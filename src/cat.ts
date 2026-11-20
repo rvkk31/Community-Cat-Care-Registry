@@ -202,7 +202,7 @@ export class Cat {
 	/**
 	 * Displays all general notes for the cat
 	 *
-	 * @returns {string} the general notes for the cat
+	 * @returns {string[]} the general notes for the cat
 	 */
 	public getGenNotes(): string[] {
 		return this.generalNotes.getNotes();
@@ -210,9 +210,17 @@ export class Cat {
 	/**
 	 * Displays all medical notes for the cat
 	 *
-	 * @returns {string} the medical notes for the cat
+	 * @returns {string[]} the medical notes for the cat
 	 */
 	public getMedNotes(): string[] {
 		return this.medicalNotes.getNotes();
+	}
+
+	public restoreGenNotes(notes: string[]): void {
+		this.generalNotes.restoreNotes(notes);
+	}
+
+	public restoreMedNotes(notes: string[]): void {
+		this.medicalNotes.restoreNotes(notes);
 	}
 }

@@ -1,4 +1,5 @@
-import { Status } from "./cat";
+import { Cat, Status } from "./cat";
+import { CatObj, MedObj } from "./server/persistence";
 
 type ParsedCat = {
 	id: string;
@@ -91,4 +92,65 @@ export function parseMed(body: unknown): ParsedMed {
 	const strInstructions = isString(fields.instructions, "Instructions");
 
 	return { name: strName, dosage: numDosage, instructions: strInstructions };
+}
+
+/**
+ * Validates the Cat info
+ * 
+ * @param cat the supposed CatObj which is unknown
+ * @returns {boolean} true if cat is CatObj, false otherwise
+ */
+export function validateCat(cat: unknown): cat is CatObj {
+    return (
+        cat !== null &&
+        typeof cat === "object" &&
+        "id" in cat &&
+        typeof cat.id === "string" &&
+        cat.id !== "" &&
+        "name" in cat &&
+        typeof cat.name === "string" &&
+        cat.name !== "" &&
+        "location" in cat &&
+        typeof cat.location === "string" &&
+        cat.location !== "" &&
+        "healthStatus" in cat &&
+        isStatus(cat.healthStatus) &&
+        "meds" in cat &&
+        Array.isArray(cat.meds)
+    );
+}
+
+/**
+ * Validates the Notes info
+ * 
+ * @param cat the CatObj 
+ * @returns {boolean} true if notes are array of strings with correct format, false otherwise
+ */
+export function validateNotes(cat: CatObj): boolean {
+	return Array.isArray(cat.genNotes) && Array.isArray(cat.medNotes)
+	&& cat.genNotes.every((note: unknown) => typeof note === "string" && /^\d+\. /.test(note))
+	&& cat.medNotes.every((note: unknown) => typeof note === "string" && /^\d+\. /.test(note))
+}
+
+/**
+ * Validates the Med info
+ * 
+ * @param cat the supposed MedObj 
+ * @returns {boolean} true if med is MedObj, false otherwise
+ */
+export function validateMed(med: unknown): med is MedObj {
+	return (
+		med !== null &&
+		typeof med === "object" &&
+		"name" in med &&
+		typeof med.name === "string" &&
+		med.name !== "" &&
+		"dosage" in med &&
+		typeof med.dosage === "number" &&
+		med.dosage > 0 &&
+		Number.isInteger(med.dosage) &&
+		"instructions" in med &&
+		typeof med.instructions === "string" &&
+		med.instructions !== ""
+	);
 }

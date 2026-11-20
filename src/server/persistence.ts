@@ -16,6 +16,8 @@ export type CatObj = {
 	location: string;
 	healthStatus: Status;
 	meds: MedObj[];
+	genNotes: string[];
+	medNotes: string[];
 };
 /**
  * Reads and parses a JSON file. A file that does not exist is ok with
@@ -82,6 +84,8 @@ export function catObjForSave(cat: Cat): CatObj {
 		location: cat.getLocation(),
 		healthStatus: cat.getHealthStatus(),
 		meds: newMedArray,
+		genNotes: cat.getGenNotes(),
+		medNotes: cat.getMedNotes()
 	};
 }
 
@@ -102,3 +106,5 @@ export async function saveRegistry(registry: Registry, path: string): Promise<Re
 	const saved = await writeJsonFile(path, newCatArr);
 	return saved;
 }
+
+

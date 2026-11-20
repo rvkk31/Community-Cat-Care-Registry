@@ -186,4 +186,78 @@ export class Registry {
 		);
 		return catsRequiringAttention;
 	}
+	/**
+	 * Adds a general note for a cat
+	 *
+	 * @param {string} id the cats id
+	 * @param {string} note the note to add
+	 * @returns {void} adds the general note for the cat
+	 * @throws {Error} if the cat does not exist in the registry
+	 */
+	public addGenNote(id: string, note: string): void {
+		this.requireCat(id).addGenNote(note);
+	}
+	/**
+	 * Adds a medical note for a cat
+	 *
+	 * @param {string} id the cats id
+	 * @param {string} note the note to add
+	 * @returns {void} adds the medical note for the cat
+	 * @throws {Error} if the cat does not exist in the registry
+	 */
+	public addMedNote(id: string, note: string): void {
+		this.requireCat(id).addMedNote(note);
+	}
+	/**
+	 * Removes a general note for a cat
+	 *
+	 * @param {string} id the cats id
+	 * @param {number} num the note number to remove
+	 * @returns {void} removes the general note for the cat
+	 * @throws {Error} if the cat does not exist in the registry OR
+	 * if the note number does not exist for the cat
+	 */
+	public removeGenNote(id: string, num: number): void {
+		this.requireCat(id).removeGenNote(num);
+	}
+	/**
+	 * Removes a medical note for a cat
+	 *
+	 * @param {string} id the cats id
+	 * @param {number} num the note number to remove
+	 * @returns {void} removes the medical note for the cat
+	 * @throws {Error} if the cat does not exist in the registry OR
+	 * if the note number does not exist for the cat
+	 */
+	public removeMedNote(id: string, num: number): void {
+		this.requireCat(id).removeMedNote(num);
+	}
+	/**
+	 * Displays the general notes for a cat
+	 *
+	 * @param id the cats id
+	 * @returns {String[]} the general notes for the cat
+	 * @throws if the cat does not exist in the registry
+	 */
+	public showGenNotes(id: string): string[] {
+		return this.requireCat(id).getGenNotes();
+	}
+	/**
+	 * Displays the medical notes for a cat
+	 *
+	 * @param id the cats id
+	 * @returns {String[]} the medical notes for the cat
+	 * @throws if the cat does not exist in the registry
+	 */
+	public showMedNotes(id: string): string[] {
+		return this.requireCat(id).getMedNotes();
+	}
+
+	public restoreGenNotes(id: string, notes: string[]): void {
+		this.requireCat(id).restoreGenNotes(notes);
+	}
+
+	public restoreMedNotes(id: string, notes: string[]): void {
+		this.requireCat(id).restoreMedNotes(notes);
+	}
 }

@@ -142,17 +142,20 @@ As a community cat caregiver, I want to record observations and actions taken du
 
 #### Success Criteria
 
-* Given that a cat exists in the registry, when a caregiver records a visit note containing the date, observations, and care provided, then the note is added to that cat's visit history.
+* Given that a cat exists in the registry, when a caregiver records a visit note containing the observations, and care provided, then the note is added to that cat's visit history.
 
 * Given that a cat already has visit notes, when a caregiver adds another note, then the new note is saved without overwriting previous notes.
 
 * Given that a cat has recorded visit notes, when a caregiver views its visit history, then all notes are displayed in reverse chronological order, with the most recent first.
 
+* Given that a caretaker wants to delete a note, then that specific note is deleted without affecting other notes
+
 #### Error Criteria
 
 * Given that a cat does not exist in the registry, when a caregiver attempts to add a visit note using that cat's ID, then the application reports an error and does not save the note.
 
-* Given that a caregiver is recording a visit note, when the observation field is empty or the date is invalid, then the application rejects the note and reports an error.
+* Given that a caregiver attempts to delete a note that does not exist, then the application reports and error and
+does not delete any note
 
 ### Story 8: Archive a Cat's Record
 

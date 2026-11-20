@@ -1,6 +1,8 @@
 import { Registry } from "../Registry";
-import { isStatus } from "../validate";
+import { isStatus, validateCat, validateMed, validateNotes } from "../validate";
 import { type CatObj, readJsonFile } from "./persistence";
+
+
 
 /**
  * The state shared by the server's handlers.
@@ -37,18 +39,7 @@ export async function startService(path: string = "data/registry.json"): Promise
 		throw new Error("Saved data invalid");
 	}
 	for (const cat of catArr) {
-		if (
-			cat !== null &&
-       		typeof cat === "object" &&
-			typeof cat.id === "string" &&
-			cat.id !== "" &&
-			typeof cat.name === "string" &&
-			cat.name !== "" &&
-			typeof cat.location === "string" &&
-			cat.location !== "" &&
-			isStatus(cat.healthStatus) &&
-			Array.isArray(cat.meds)
-		) {
+		if (validateCat(cat)) {
 			if (seenCatsIds.includes(cat.id)) {
 				throw new Error("Data contains duplicate cat id: " + cat.id);
 			}
@@ -63,19 +54,15 @@ export async function startService(path: string = "data/registry.json"): Promise
 		const seenMed: string[] = [];
 		registry.addCat(newCat.id, newCat.name, newCat.location);
 		registry.changeStatus(newCat.id, newCat.healthStatus);
+		if (validateNotes(newCat)) {
+			registry.restoreGenNotes(newCat.id, newCat.genNotes);
+			registry.restoreMedNotes(newCat.id, newCat.medNotes);
+		} else {
+			throw new Error("Notes must be an array of strings, each note starting with a number");
+		}
 		const catMeds = newCat.meds;
 		for (const med of catMeds) {
-			if (
-				med !== null &&
-        		typeof med === "object" &&
-				typeof med.name === "string" &&
-				med.name !== "" &&
-				typeof med.dosage === "number" &&
-				med.dosage > 0 &&
-				med.dosage % 1 === 0 &&
-				typeof med.instructions === "string" &&
-				med.instructions !== ""
-			) {
+			if (validateMed(med)) {
 				if (seenMed.includes(med.name)) {
 					throw new Error("Data contains duplicate medications (" + med.name + ")" + " for " + newCat.id);
 				}
