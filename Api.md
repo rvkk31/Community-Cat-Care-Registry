@@ -146,6 +146,91 @@ Returns all cats prescribed a medication with the specified name.
 * Success: 200 with an array of matching cat objects. Returns [] when no cats are prescribed that medication.
 * Errors: No defined error outcome.
 
+### POST /cats/:id/general-notes
+
+Adds a general visit note to an existing cat.
+
+* Path Parameters: id, the ID of the cat.
+* Body: A non-empty JSON string containing the caregiver's observations or care provided, for example: "Fed the cat and refilled water".
+* Success: 201 with the submitted note as a JSON string. The note is numbered and added to the beginning of the cat's general notes without overwriting previous notes.
+* Errors:
+  * 400 with { "error": string } if the body is not a non-empty string.
+  * 404 with { "error": string } if the cat does not exist.
+  * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
+
+### POST /cats/:id/medical-notes
+
+Adds a medical visit note to an existing cat.
+
+* Path Parameters: id, the ID of the cat.
+* Body: A non-empty JSON string describing the medical observations or care provided, for example: "Applied wound dressing".
+* Success: 201 with the submitted note as a JSON string. The note is numbered and added to the beginning of the cat's medical notes without overwriting previous notes.
+* Errors:
+  * 400 with { "error": string } if the body is not a non-empty string.
+  * 404 with { "error": string } if the cat does not exist.
+  * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
+
+### GET /cats/:id/general-notes
+
+Returns all general visit notes for a particular cat.
+
+* Path Parameters: id, the cat's ID.
+* Success: 200 with an array of numbered note strings in reverse chronological order, with the newest note first. For example: ["2. Refilled water", "1. Fed the cat"]. Returns [] if no general notes exist.
+* Errors:
+  * 404 with { "error": string } if the cat does not exist.
+  * 500 with { "error": string } for an unexpected server error.
+
+### GET /cats/:id/medical-notes
+
+Returns all medical visit notes for a particular cat.
+
+* Path Parameters: id, the cat's ID.
+* Success: 200 with an array of numbered medical note strings in reverse chronological order, with the newest note first. Returns [] if no medical notes exist.
+* Errors:
+  * 404 with { "error": string } if the cat does not exist.
+  * 500 with { "error": string } for an unexpected server error.
+
+### DELETE /cats/:id/general-notes/:num
+
+Removes a specific general visit note from an existing cat.
+
+* Path Parameters: id, the cat's ID; num, the positive whole-number identifier of the note to remove.
+* Success: 200 with the removed note as a JSON string. Remaining notes are preserved and renumbered sequentially.
+* Errors:
+  * 400 with { "error": string } if the note number is not a positive whole number.
+  * 404 with { "error": string } if the cat or specified note does not exist.
+  * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
+
+### DELETE /cats/:id/medical-notes/:num
+
+Removes a specific medical visit note from an existing cat.
+
+* Path Parameters: id, the cat's ID; num, the positive whole-number identifier of the note to remove.
+* Success: 200 with the removed note as a JSON string. Remaining medical notes are preserved and renumbered sequentially.
+* Errors:
+  * 400 with { "error": string } if the note number is not a positive whole number.
+  * 404 with { "error": string } if the cat or specified note does not exist.
+  * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
+
+### POST /cats/:id/archive
+
+Archives an existing cat and records the reason for archiving.
+
+* Path Parameters: id, the ID of the cat to archive.
+* Body: A non-empty JSON string specifying the reason for archiving, for example: "Adopted". Whitespace-only reasons are not accepted.
+* Success: 200 with the archived cat's ID as a JSON string, for example "CAT-001". The cat is removed from the active registry and added to the archived collection along with its reason. Its health status, medications, and visit notes are preserved.
+* Errors:
+  * 400 with { "error": string } if the reason is missing, not a string, empty, or contains only whitespace.
+  * 404 with { "error": string } if the cat does not exist in the active registry or has already been archived.
+  * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
+
+### GET /cats/archived
+
+Returns all archived cats along with their reasons for archiving.
+
+* Path Parameters: None.
+* Success: 200 with an array of archived cat records, each containing { "cat": Cat, "reason": string }. The cat property contains the archived cat's information, while reason contains the reason for archiving. Returns [] when no cats have been archived.
+* Errors: No application-specific error outcome.
 
 
 
