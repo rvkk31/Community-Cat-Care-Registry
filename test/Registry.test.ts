@@ -525,3 +525,152 @@ describe("Directly testing Cat and Med classes", () => {
 		);
 	});
 });
+
+
+describe("Success and Error outcomes from User Story 7", () => {
+    test("Success outcome 1 - adding a general visit note to an existing cat", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+    });
+
+    test("Success outcome 1 - adding a medical visit note to an existing cat", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        newRegistry.addMedNote("CAT-001", "Applied wound dressing");
+
+        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal(["1. Applied wound dressing"]);
+    });
+
+    test("Success outcome 2 - adding another note does not overwrite previous notes", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+        newRegistry.addGenNote("CAT-001", "Refilled water");
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
+            "2. Refilled water",
+            "1. Fed the cat",
+        ]);
+    });
+
+    test("Success outcome 3 - viewing visit notes in reverse chronological order", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+        newRegistry.addGenNote("CAT-001", "Refilled water");
+        newRegistry.addGenNote("CAT-001", "Checked appetite");
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
+            "3. Checked appetite",
+            "2. Refilled water",
+            "1. Fed the cat",
+        ]);
+    });
+
+    test("Success outcome 4 - deleting a specific general note without affecting other notes", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+        newRegistry.addGenNote("CAT-001", "Refilled water");
+        newRegistry.addGenNote("CAT-001", "Checked appetite");
+
+        newRegistry.removeGenNote("CAT-001", 2);
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
+            "2. Checked appetite",
+            "1. Fed the cat",
+        ]);
+    });
+
+    test("Success outcome 4 - deleting a medical note does not affect general notes", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+        newRegistry.addMedNote("CAT-001", "Gave medication");
+        newRegistry.addMedNote("CAT-001", "Checked wound");
+
+        newRegistry.removeMedNote("CAT-001", 1);
+
+        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([
+            "1. Checked wound",
+        ]);
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
+            "1. Fed the cat",
+        ]);
+    });
+
+    test("Error outcome 1 - adding a general note for a cat that does not exist", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        expect(() => newRegistry.addGenNote("CAT-099", "Fed the cat")).to.throw(
+            "Cat with this id does not exist in the registry"
+        );
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([]);
+    });
+
+    test("Error outcome 1 - adding a medical note for a cat that does not exist", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+
+        expect(() => newRegistry.addMedNote("CAT-099", "Gave medication")).to.throw(
+            "Cat with this id does not exist in the registry"
+        );
+
+        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([]);
+    });
+
+    test("Error outcome 2 - deleting a general note that does not exist", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+        newRegistry.addGenNote("CAT-001", "Refilled water");
+
+        expect(() => newRegistry.removeGenNote("CAT-001", 3)).to.throw(
+            "Note does not exist"
+        );
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
+            "2. Refilled water",
+            "1. Fed the cat",
+        ]);
+    });
+
+    test("Error outcome 2 - deleting a medical note that does not exist", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+        newRegistry.addMedNote("CAT-001", "Gave medication");
+
+        expect(() => newRegistry.removeMedNote("CAT-001", 2)).to.throw(
+            "Note does not exist"
+        );
+
+        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([
+            "1. Gave medication",
+        ]);
+    });
+
+    test("Success outcome 5 - notes added to one cat do not affect another cat", () => {
+        const newRegistry: Registry = new Registry();
+        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+        newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+
+        newRegistry.addGenNote("CAT-001", "Fed the cat");
+        newRegistry.addMedNote("CAT-002", "Checked wound");
+
+        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([]);
+        expect(newRegistry.showGenNotes("CAT-002")).to.deep.equal([]);
+        expect(newRegistry.showMedNotes("CAT-002")).to.deep.equal(["1. Checked wound"]);
+    });
+});

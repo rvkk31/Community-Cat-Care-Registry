@@ -2,6 +2,7 @@ import {
 	addCat,
 	addGenNote,
 	addMed,
+	addMedNote,
 	catsNeedingAttention,
 	changeLocation,
 	changeStatus,
@@ -10,7 +11,11 @@ import {
 	getMed,
 	getMedArray,
 	prescribedMed,
+	removeGenNote,
 	removeMed,
+	removeMedNote,
+	showGenNotes,
+	showMedNotes,
 } from "../handlers";
 import { type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import type { AppService } from "./service";
@@ -32,7 +37,12 @@ export const routes: Route<AppService>[] = [
 	{ method: "DELETE", pattern: "/cats/:id/meds/:med", handler: removeMed },
 	{ method: "GET", pattern: "/cats/:id/meds", handler: getMedArray },
 	{ method: "GET", pattern: "/meds/:med/cats", handler: prescribedMed },
-	{ method: "POST", pattern: "/cats/:id/general-notes", handler: addGenNote}
+	{ method: "POST", pattern: "/cats/:id/general-notes", handler: addGenNote},
+	{ method: "POST", pattern: "/cats/:id/medical-notes", handler: addMedNote},
+	{ method: "DELETE", pattern: "/cats/:id/general-notes/:num", handler: removeGenNote },
+	{ method: "DELETE", pattern: "/cats/:id/medical-notes/:num", handler: removeMedNote },
+	{ method: "GET", pattern: "/cats/:id/general-notes", handler: showGenNotes },
+	{ method: "GET", pattern: "/cats/:id/medical-notes", handler: showMedNotes }
 ];
 
 /**
