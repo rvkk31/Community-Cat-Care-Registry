@@ -729,3 +729,200 @@ describe("User story 7 - Caregiver Visit Notes", () => {
     });
 });
 
+
+describe("User story 8 - Archiving Cats", () => {
+    test("Success outcome 1 - archiving an existing cat", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
+        );
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.equal("CAT-001");
+        expect(service.registry.getArchivedCats()).to.deep.equal([
+            { cat: new Cat("CAT-001", "Ash", "carpark"), reason: "Adopted" },
+        ]);
+    });
+
+    test("Success outcome 2 - archived cat is removed from active registry", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "house");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
+        );
+
+        expect(response.status).to.equal(200);
+        expect(service.registry.getAllCats()).to.deep.equal([
+            new Cat("CAT-002", "Oyen", "house"),
+        ]);
+    });
+
+    test("Success outcome 3 - viewing archived cats with their reasons", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "house");
+
+        await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
+        await dispatch(routes, service, "POST", "/cats/CAT-002/archive", "Relocated");
+
+        const response = await dispatch(
+            routes, service, "GET", "/cats/archived", undefined
+        );
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal([
+            { cat: new Cat("CAT-001", "Ash", "carpark"), reason: "Adopted" },
+            { cat: new Cat("CAT-002", "Oyen", "house"), reason: "Relocated" },
+        ]);
+    });
+
+    test("Success outcome 4 - viewing an empty archive", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+
+        const response = await dispatch(
+            routes, service, "GET", "/cats/archived", undefined
+        );
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.deep.equal([]);
+    });
+
+    test("Success outcome 5 - archived cat retains its status, medications and notes", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.changeStatus("CAT-001", "monitor");
+        service.registry.addMed("CAT-001", "Antibiotic", 2, "with food");
+        service.registry.addGenNote("CAT-001", "Fed the cat");
+        service.registry.addMedNote("CAT-001", "Checked wound");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
+        );
+
+        const archivedCat = service.registry.getArchivedCats()[0].cat;
+
+        expect(response.status).to.equal(200);
+        expect(archivedCat.getHealthStatus()).to.equal("monitor");
+        expect(archivedCat.getMedArray()).to.have.length(1);
+        expect(archivedCat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
+        expect(archivedCat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
+    });
+
+    test("Error outcome 1 - archiving a cat that does not exist", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-099/archive", "Adopted"
+        );
+
+        expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.registry.getArchivedCats()).to.deep.equal([]);
+        expect(service.registry.getAllCats()).to.have.length(1);
+    });
+
+    test("Error outcome 2 - archiving with an empty reason", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", ""
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.registry.getArchivedCats()).to.deep.equal([]);
+        expect(service.registry.getAllCats()).to.have.length(1);
+    });
+
+    test("Error outcome 2 - archiving with a whitespace-only reason", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "   "
+        );
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.registry.getArchivedCats()).to.deep.equal([]);
+        expect(service.registry.getAllCats()).to.have.length(1);
+    });
+
+    test("Error outcome 3 - archiving an already archived cat", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+
+        await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "Relocated"
+        );
+
+        expect(response.status).to.equal(404);
+        expect(response.body).to.have.property("error").that.is.a("string");
+        expect(service.registry.getArchivedCats()).to.have.length(1);
+        expect(service.registry.getArchivedCats()[0].reason).to.equal("Adopted");
+    });
+
+    test("Success outcome 6 - archived cats persist after restarting", async () => {
+        const service: AppService = { registry: new Registry(), path: path };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+        service.registry.addCat("CAT-002", "Oyen", "house");
+        service.registry.changeStatus("CAT-001", "monitor");
+        service.registry.addMed("CAT-001", "Antibiotic", 2, "with food");
+        service.registry.addGenNote("CAT-001", "Fed the cat");
+        service.registry.addMedNote("CAT-001", "Checked wound");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
+        );
+
+        expect(response.status).to.equal(200);
+
+        const restarted = await startService(path);
+
+        const archiveResponse = await dispatch(
+            routes, restarted, "GET", "/cats/archived", undefined
+        );
+
+        expect(archiveResponse.status).to.equal(200);
+        expect(archiveResponse.body).to.have.length(1);
+
+        expect(restarted.registry.getAllCats()).to.deep.equal([
+            new Cat("CAT-002", "Oyen", "house"),
+        ]);
+
+        const archivedCat = restarted.registry.getArchivedCats()[0];
+
+        expect(archivedCat.reason).to.equal("Adopted");
+        expect(archivedCat.cat.getId()).to.equal("CAT-001");
+        expect(archivedCat.cat.getHealthStatus()).to.equal("monitor");
+        expect(archivedCat.cat.getMedArray()).to.have.length(1);
+        expect(archivedCat.cat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
+        expect(archivedCat.cat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
+    });
+
+    test("Error outcome 4 - failed save when archiving", async () => {
+        const fakeDir = join(dir, "blocker");
+        await writeFile(fakeDir, "I am a file");
+        const badPath = join(fakeDir, "registry.json");
+
+        const service: AppService = { registry: new Registry(), path: badPath };
+        service.registry.addCat("CAT-001", "Ash", "carpark");
+
+        const response = await dispatch(
+            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
+        );
+
+        expect(response.status).to.equal(500);
+        expect(response.body).to.have.property("error").that.is.a("string");
+    });
+});
+
+

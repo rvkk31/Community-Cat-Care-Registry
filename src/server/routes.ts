@@ -3,10 +3,12 @@ import {
 	addGenNote,
 	addMed,
 	addMedNote,
+	archiveCat,
 	catsNeedingAttention,
 	changeLocation,
 	changeStatus,
 	getAllCats,
+	getArchivedCats,
 	getCat,
 	getMed,
 	getMedArray,
@@ -28,6 +30,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "GET", pattern: "/cats", handler: getAllCats },
 	{ method: "GET", pattern: "/cats/attention", handler: catsNeedingAttention },
+	{ method: "GET", pattern: "/cats/archived", handler: getArchivedCats },
 	{ method: "GET", pattern: "/cats/:id", handler: getCat },
 	{ method: "POST", pattern: "/cats", handler: addCat },
 	{ method: "PUT", pattern: "/cats/:id/status", handler: changeStatus },
@@ -42,7 +45,8 @@ export const routes: Route<AppService>[] = [
 	{ method: "DELETE", pattern: "/cats/:id/general-notes/:num", handler: removeGenNote },
 	{ method: "DELETE", pattern: "/cats/:id/medical-notes/:num", handler: removeMedNote },
 	{ method: "GET", pattern: "/cats/:id/general-notes", handler: showGenNotes },
-	{ method: "GET", pattern: "/cats/:id/medical-notes", handler: showMedNotes }
+	{ method: "GET", pattern: "/cats/:id/medical-notes", handler: showMedNotes },
+	{ method: "POST", pattern: "/cats/:id/archive", handler: archiveCat },
 ];
 
 /**
