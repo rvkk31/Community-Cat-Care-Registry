@@ -12,6 +12,7 @@ import { Med } from "./Med";
  */
 export class Registry {
 	private catArray: Cat[] = [];
+	private archivedCats: { cat: Cat, reason: string }[] = [];
 
 	/**
 	 * Finds a cat in the registry by its unique ID.
@@ -252,7 +253,6 @@ export class Registry {
 	public showMedNotes(id: string): string[] {
 		return this.requireCat(id).getMedNotes();
 	}
-
 	/**
  	* Restores the general notes for a cat from saved data.
  	*
@@ -264,7 +264,6 @@ export class Registry {
 	public restoreGenNotes(id: string, notes: string[]): void {
 		this.requireCat(id).restoreGenNotes(notes);
 	}
-
 	/**
  	* Restores the medical notes for a cat from saved data.
  	*
@@ -275,5 +274,37 @@ export class Registry {
  	*/
 	public restoreMedNotes(id: string, notes: string[]): void {
 		this.requireCat(id).restoreMedNotes(notes);
+	}
+	/**
+ 	* Archives a cat by removing it from the active registry and storing
+ 	* it in the archived cats collection along with the reason.
+ 	*
+ 	* @param {string} id the unique ID of the cat to archive
+ 	* @param {string} reason the reason for archiving the cat
+ 	* @returns {void} archives the cat and removes it from the active registry
+ 	* @throws {Error} if the cat does not exist in the registry
+ 	* or if the archive reason is empty or contains only whitespace
+ 	*/
+	public archiveCat(id: string, reason: string): string {
+		const index = this.catArray.findIndex((cat: Cat) => cat.getId() === id);
+		if (index === -1) {
+			throw new Error("Cat does not exist in the registry");
+		}
+		if (reason.trim() === "") {
+			throw new Error("Reason for archiving cannot be empty");
+		}
+		this.archivedCats.push({ cat: this.catArray[index], reason: reason });
+		const archivedCat = this.catArray[index].getId();
+		this.catArray.splice(index, 1);
+		return archivedCat;
+	}
+	/**
+ 	* Gets all archived cats along with their reasons for archiving.
+ 	*
+ 	* @returns {{ cat: Cat, reason: string }[]} a shallow copy of the archived
+ 	* cats array, or an empty array if no cats have been archived
+ 	*/
+	public getArchivedCats(): { cat: Cat, reason: string }[] {
+		return this.archivedCats.slice()
 	}
 }

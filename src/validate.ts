@@ -1,4 +1,4 @@
-import { Cat, Status } from "./cat";
+import { Status } from "./cat";
 import { CatObj, MedObj } from "./server/persistence";
 
 type ParsedCat = {
@@ -32,7 +32,7 @@ export function isString(value: unknown, name: string): string {
  *
  * @param {unknown} value one field of the entered info
  * @param {string} name the name of the value
- * @returns {string} the value if it is a whole number or error otherwise
+ * @returns {number} the value if it is a positive whole number
  */
 export function isWholeNum(value: unknown, name: string): number {
 	if (typeof value !== "number" || value % 1 !== 0 || value <= 0) {
@@ -153,4 +153,25 @@ export function validateMed(med: unknown): med is MedObj {
 		typeof med.instructions === "string" &&
 		med.instructions !== ""
 	);
+}
+
+/**
+ * Validates the structure of the saved registry data.
+ *
+ * @param {unknown} value the parsed JSON data to validate
+ * @returns {boolean} true if the value is an object containing
+ * activeCats and archivedCats arrays, false otherwise
+ */
+export function validateResult(value: unknown): value is {
+    activeCats: CatObj[];
+    archivedCats: { cat: CatObj; reason: string }[];
+} {
+    return (
+        value !== null &&
+        typeof value === "object" &&
+        "activeCats" in value &&
+        "archivedCats" in value &&
+        Array.isArray(value.activeCats) &&
+        Array.isArray(value.archivedCats)
+    );
 }

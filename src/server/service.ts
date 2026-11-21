@@ -1,5 +1,5 @@
 import { Registry } from "../Registry";
-import { isStatus, validateCat, validateMed, validateNotes } from "../validate";
+import { isStatus, validateCat, validateMed, validateNotes, validateResult } from "../validate";
 import { type CatObj, readJsonFile } from "./persistence";
 
 
@@ -26,7 +26,9 @@ export type AppService = {
 export async function startService(path: string = "data/registry.json"): Promise<AppService> {
 	const result = await readJsonFile(path);
 	const newCatArr: CatObj[] = [];
+	const newArchivedCatArr: { cat: CatObj, reason: string }[] = [];
 	const seenCatsIds: string[] = [];
+	const seenArchivedCatsIds: string[] = []
 
 	if (!result.ok) {
 		throw new Error(result.error);
@@ -34,7 +36,10 @@ export async function startService(path: string = "data/registry.json"): Promise
 	if (result.value === undefined) {
 		return { registry: new Registry(), path: path };
 	}
-	const catArr = result.value;
+	if (!validateResult(result.value)) {
+		throw new Error("Saved data invalid");
+	}
+	const catArr = result.value.activeCats;
 	if (!Array.isArray(catArr)) {
 		throw new Error("Saved data invalid");
 	}
@@ -47,6 +52,19 @@ export async function startService(path: string = "data/registry.json"): Promise
 			newCatArr.push(cat);
 		} else {
 			throw new Error("Saved data contains an invalid cat");
+		}
+	}
+	const archivedCatArr = result.value.archivedCats;
+	for (const cat of archivedCatArr) {
+		if (cat !== null && typeof cat === "object" && validateCat(cat.cat) && 
+		typeof cat.reason === "string" && cat.reason.trim() !== "") {
+			if (seenArchivedCatsIds.includes(cat.cat.id)) {
+				throw new Error("Data contains duplicate cat id: " + cat.cat.id)
+			}
+			seenArchivedCatsIds.push(cat.cat.id);
+			newArchivedCatArr.push(cat);
+		} else {
+			throw new Error("Saved data contains invalid archived cat or reason");
 		}
 	}
 	const registry = new Registry();
@@ -72,6 +90,30 @@ export async function startService(path: string = "data/registry.json"): Promise
 				throw new Error("Saved data contains an invalid medication");
 			}
 		}
+	}
+	for (const archivedCat of newArchivedCatArr) {
+		const seenMed: string[] = [];
+		registry.addCat(archivedCat.cat.id, archivedCat.cat.name, archivedCat.cat.location);
+		registry.changeStatus(archivedCat.cat.id, archivedCat.cat.healthStatus);
+		if (validateNotes(archivedCat.cat)) {
+			registry.restoreGenNotes(archivedCat.cat.id, archivedCat.cat.genNotes);
+			registry.restoreMedNotes(archivedCat.cat.id, archivedCat.cat.medNotes);
+		} else {
+			throw new Error("Archived Cat Notes must be an array of strings, each note starting with a number");
+		}
+		const catMeds = archivedCat.cat.meds;
+		for (const med of catMeds) {
+			if (validateMed(med)) {
+				if (seenMed.includes(med.name)) {
+					throw new Error("Data contains duplicate medications (" + med.name + ")" + " for " + archivedCat.cat.id);
+				}
+				seenMed.push(med.name);
+				registry.addMed(archivedCat.cat.id, med.name, med.dosage, med.instructions);
+			} else {
+				throw new Error("Saved data contains an invalid medication");
+			}
+		}
+		registry.archiveCat(archivedCat.cat.id, archivedCat.reason);
 	}
 
 	return { registry: registry, path: path };

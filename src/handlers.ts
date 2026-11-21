@@ -470,3 +470,59 @@ export function showMedNotes(request: HttpRequest, service: AppService): HttpRes
 	return respond(200, medNotes);
 }
 
+/**
+ * Archives a cat and saves the updated registry.
+ *
+ * @param {HttpRequest} request the HTTP request containing the cat ID and archive reason
+ * @param {AppService} service the registry and persistence path
+ * @returns {Promise<HttpResponse>} 200 with the archived cat's ID,
+ * 400 for an invalid reason, 404 if the cat does not exist,
+ * or 500 if saving fails
+ */
+export async function archiveCat(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	let parseReason: string;
+	let archivedCat: string;
+	try {
+		parseReason = isString(request.body, "Reason");
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		service.registry.getCat(request.params.id);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		archivedCat = service.registry.archiveCat(request.params.id, parseReason);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(200, archivedCat);
+}
+
+/**
+ * Retrieves all archived cats and their reasons for archiving.
+ *
+ * @param {HttpRequest} request the HTTP request
+ * @param {AppService} service the registry and persistence path
+ * @returns {HttpResponse} 200 with the array of archived cats and their reasons
+ */
+export function getArchivedCats(_request: HttpRequest, service: AppService): HttpResponse {
+	const cats = service.registry.getArchivedCats();
+
+	return respond(200, cats);
+}

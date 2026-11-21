@@ -98,13 +98,21 @@ export function catObjForSave(cat: Cat): CatObj {
  */
 export async function saveRegistry(registry: Registry, path: string): Promise<Result<void, string>> {
 	const newCatArr: CatObj[] = [];
+	const archivedCatArr: { cat: CatObj, reason: string }[] = [];
 	const cats = registry.getAllCats();
+	const archivedCats = registry.getArchivedCats();
 	for (const cat of cats) {
 		const newCat = catObjForSave(cat);
 		newCatArr.push(newCat);
 	}
-	const saved = await writeJsonFile(path, newCatArr);
-	return saved;
+	for (const cat of archivedCats) {
+		const archCat = catObjForSave(cat.cat);
+		archivedCatArr.push({ cat: archCat, reason: cat.reason });
+	}
+	return await writeJsonFile(path, {
+        activeCats: newCatArr,
+        archivedCats: archivedCatArr
+    });
 }
 
 
