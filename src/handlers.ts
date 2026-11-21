@@ -1,7 +1,7 @@
 import { fail, HttpRequest, HttpResponse, respond } from "./server/framework/router";
 import { saveRegistry } from "./server/persistence";
 import { AppService } from "./server/service";
-import { isString, parseCat, parseMed, statusValid } from "./validate";
+import { isString, isWholeNum, parseCat, parseMed, statusValid } from "./validate";
 
 /**
  * Gets all cats from the registry
@@ -301,5 +301,172 @@ export async function addGenNote(request: HttpRequest, service: AppService): Pro
 	}
 
 	return respond(201, parseNote); 
+}
+
+/**
+ * Adds a medical note to the specified cat and saves the updated registry.
+ *
+ * @param {HttpRequest} request the HTTP request containing the cat ID and medical note
+ * @param {AppService} service the registry and persistence path
+ * @returns {Promise<HttpResponse>} 201 with the added note, 400 for invalid input,
+ * 404 if the cat does not exist, or 500 if saving fails
+ */
+export async function addMedNote(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	let parseNote = "";
+	try {
+		parseNote = isString(request.body, "Medical Note");
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		service.registry.addMedNote(request.params.id, parseNote)
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(201, parseNote); 
+}
+
+/**
+ * Removes a general note from the specified cat and saves the updated registry.
+ *
+ * @param {HttpRequest} request the HTTP request containing the cat ID and note number
+ * @param {AppService} service the registry and persistence path
+ * @returns {Promise<HttpResponse>} 200 with the removed note, 400 for invalid input,
+ * 404 if the cat or note does not exist, or 500 if saving fails
+ */
+export async function removeGenNote(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	let parseNum: number;
+	let removedNote: string;
+	try {
+		parseNum = isWholeNum(Number(request.params.num), "General Note");
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		service.registry.getCat(request.params.id);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		removedNote = service.registry.removeGenNote(request.params.id, parseNum);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(200, removedNote); 
+}
+
+/**
+ * Removes a medical note from the specified cat and saves the updated registry.
+ *
+ * @param {HttpRequest} request the HTTP request containing the cat ID and note number
+ * @param {AppService} service the registry and persistence path
+ * @returns {Promise<HttpResponse>} 200 with the removed note, 400 for invalid input,
+ * 404 if the cat or note does not exist, or 500 if saving fails
+ */
+export async function removeMedNote(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	let parseNum: number;
+	let removedNote: string;
+	try {
+		parseNum = isWholeNum(Number(request.params.num), "Medical Note");
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(400, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		service.registry.getCat(request.params.id);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	try {
+		removedNote = service.registry.removeMedNote(request.params.id, parseNum);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+
+	const saved = await saveRegistry(service.registry, service.path);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(200, removedNote); 
+}
+
+/**
+ * Retrieves all general notes for the specified cat in newest-first order.
+ *
+ * @param {HttpRequest} request the HTTP request containing the cat ID
+ * @param {AppService} service the registry and persistence path
+ * @returns {HttpResponse} 200 with the general notes array,
+ * 404 if the cat does not exist, or 500 for an unexpected error
+ */
+export function showGenNotes(request: HttpRequest, service: AppService): HttpResponse {
+	try {
+		service.registry.getCat(request.params.id);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	const genNotes = service.registry.showGenNotes(request.params.id);
+
+	return respond(200, genNotes);
+}
+
+/**
+ * Retrieves all medical notes for the specified cat in newest-first order.
+ *
+ * @param {HttpRequest} request the HTTP request containing the cat ID
+ * @param {AppService} service the registry and persistence path
+ * @returns {HttpResponse} 200 with the medical notes array,
+ * 404 if the cat does not exist, or 500 for an unexpected error
+ */
+export function showMedNotes(request: HttpRequest, service: AppService): HttpResponse {
+	try {
+		service.registry.getCat(request.params.id);
+	} catch (error) {
+		if (error instanceof Error) {
+			return fail(404, error.message);
+		}
+		return fail(500, "Unexpected server error");
+	}
+	const medNotes = service.registry.showMedNotes(request.params.id);
+
+	return respond(200, medNotes);
 }
 

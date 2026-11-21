@@ -186,8 +186,8 @@ export class Cat {
 	 * @returns {void} removes the general note for the cat
 	 * @throws {Error} if no note with that number exists
 	 */
-	public removeGenNote(num: number): void {
-		this.generalNotes.removeNote(num);
+	public removeGenNote(num: number): string {
+		return this.generalNotes.removeNote(num);
 	}
 	/**
 	 * Removes a medical note for a cat
@@ -196,8 +196,8 @@ export class Cat {
 	 * @returns {void} removes the medical note for the cat
 	 * @throws {Error} if no note with that number exists
 	 */
-	public removeMedNote(num: number): void {
-		this.medicalNotes.removeNote(num);
+	public removeMedNote(num: number): string {
+		return this.medicalNotes.removeNote(num);
 	}
 	/**
 	 * Displays all general notes for the cat

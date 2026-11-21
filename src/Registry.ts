@@ -217,8 +217,8 @@ export class Registry {
 	 * @throws {Error} if the cat does not exist in the registry OR
 	 * if the note number does not exist for the cat
 	 */
-	public removeGenNote(id: string, num: number): void {
-		this.requireCat(id).removeGenNote(num);
+	public removeGenNote(id: string, num: number): string {
+		return this.requireCat(id).removeGenNote(num);
 	}
 	/**
 	 * Removes a medical note for a cat
@@ -229,8 +229,8 @@ export class Registry {
 	 * @throws {Error} if the cat does not exist in the registry OR
 	 * if the note number does not exist for the cat
 	 */
-	public removeMedNote(id: string, num: number): void {
-		this.requireCat(id).removeMedNote(num);
+	public removeMedNote(id: string, num: number): string {
+		return this.requireCat(id).removeMedNote(num);
 	}
 	/**
 	 * Displays the general notes for a cat

@@ -28,7 +28,7 @@ export function isString(value: unknown, name: string): string {
 }
 
 /**
- * Checks if given value is a whole number
+ * Checks if given value is a positive whole number
  *
  * @param {unknown} value one field of the entered info
  * @param {string} name the name of the value

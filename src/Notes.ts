@@ -37,12 +37,12 @@ class Notes {
     * @returns {void} removes the note and updates the remaining note numbers
     * @throws {Error} if no note with the given number exists
     */
-    public removeNote(num: number): void {
+    public removeNote(num: number): string {
         const index = this.notes.findIndex((note: string) => note.startsWith(num + ". "));
         if (index === -1) {
             throw new Error("Note does not exist");
         }
-        this.notes.splice(index, 1);
+        const removed = this.notes.splice(index, 1);
         const notesNoNum = getNotesWithoutNum(this.notes);
         this.notes = [];
         let i = notesNoNum.length;
@@ -51,6 +51,7 @@ class Notes {
             this.notes.push(i + ". " + note);
             i -= 1;
         }
+        return removed[0];
     }
     /**
     * Restores notes from saved data, renumbering them in newest-first order.
