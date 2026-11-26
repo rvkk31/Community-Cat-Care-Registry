@@ -85,7 +85,7 @@ export function catObjForSave(cat: Cat): CatObj {
 		healthStatus: cat.getHealthStatus(),
 		meds: newMedArray,
 		genNotes: cat.getGenNotes(),
-		medNotes: cat.getMedNotes()
+		medNotes: cat.getMedNotes(),
 	};
 }
 
@@ -98,7 +98,7 @@ export function catObjForSave(cat: Cat): CatObj {
  */
 export async function saveRegistry(registry: Registry, path: string): Promise<Result<void, string>> {
 	const newCatArr: CatObj[] = [];
-	const archivedCatArr: { cat: CatObj, reason: string }[] = [];
+	const archivedCatArr: { cat: CatObj; reason: string }[] = [];
 	const cats = registry.getAllCats();
 	const archivedCats = registry.getArchivedCats();
 	for (const cat of cats) {
@@ -110,9 +110,7 @@ export async function saveRegistry(registry: Registry, path: string): Promise<Re
 		archivedCatArr.push({ cat: archCat, reason: cat.reason });
 	}
 	return await writeJsonFile(path, {
-        activeCats: newCatArr,
-        archivedCats: archivedCatArr
-    });
+		activeCats: newCatArr,
+		archivedCats: archivedCatArr,
+	});
 }
-
-

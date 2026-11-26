@@ -2,8 +2,6 @@ import { Registry } from "../Registry";
 import { isStatus, validateCat, validateMed, validateNotes, validateResult } from "../validate";
 import { type CatObj, readJsonFile } from "./persistence";
 
-
-
 /**
  * The state shared by the server's handlers.
  * Contains the cat registry and the path used for persistence.
@@ -26,9 +24,9 @@ export type AppService = {
 export async function startService(path: string = "data/registry.json"): Promise<AppService> {
 	const result = await readJsonFile(path);
 	const newCatArr: CatObj[] = [];
-	const newArchivedCatArr: { cat: CatObj, reason: string }[] = [];
+	const newArchivedCatArr: { cat: CatObj; reason: string }[] = [];
 	const seenCatsIds: string[] = [];
-	const seenArchivedCatsIds: string[] = []
+	const seenArchivedCatsIds: string[] = [];
 
 	if (!result.ok) {
 		throw new Error(result.error);
@@ -56,10 +54,15 @@ export async function startService(path: string = "data/registry.json"): Promise
 	}
 	const archivedCatArr = result.value.archivedCats;
 	for (const cat of archivedCatArr) {
-		if (cat !== null && typeof cat === "object" && validateCat(cat.cat) && 
-		typeof cat.reason === "string" && cat.reason.trim() !== "") {
+		if (
+			cat !== null &&
+			typeof cat === "object" &&
+			validateCat(cat.cat) &&
+			typeof cat.reason === "string" &&
+			cat.reason.trim() !== ""
+		) {
 			if (seenArchivedCatsIds.includes(cat.cat.id)) {
-				throw new Error("Data contains duplicate cat id: " + cat.cat.id)
+				throw new Error("Data contains duplicate cat id: " + cat.cat.id);
 			}
 			seenArchivedCatsIds.push(cat.cat.id);
 			newArchivedCatArr.push(cat);

@@ -1,12 +1,144 @@
 <!doctype html>
 <html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Community Cat Registry</title>
+	<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+	<header>
+		<h1>Community Cat Registry</h1>
+	</header>
+
+	<main class="layout">
+
+		<!-- Left side: Active Cats -->
+		<section class="active-cats">
+			<h2>Active Cats</h2>
+
+			<div class="cats-list">
+				<label for="cat">Select Cat</label>
+				<select id="cat">
+					<option value="">-- Select a cat --</option>
+				</select>
+			</div>
+
+			<button id="add-cat" type="button">+ Add Cat</button>
+
+			<!-- Initially hidden registration form -->
+			<form id="add-cat-form" hidden>
+				<h3>Register New Cat</h3>
+
+				<label for="new-cat-name">Name</label>
+				<input id="new-cat-name" type="text" required>
+
+				<label for="new-cat-id">ID</label>
+				<input id="new-cat-id" type="text" required>
+
+				<label for="new-cat-location">Location</label>
+				<input id="new-cat-location" type="text" required>
+
+				<button type="submit">Save Cat</button>
+				<button id="cancel-add-cat" type="button">Cancel</button>
+			</form>
+		</section>
+
+		<!-- Right side: Selected Cat Information -->
+		<section class="cat-details" id="cat-details" hidden>
+			<h2>Cat Information</h2>
+
+			<p>Name: <span id="cat-name"></span></p>
+			<p>ID: <span id="cat-id"></span></p>
+
+			<p>
+				Location: <span id="cat-location"></span>
+				<button id="change-location" type="button">Change</button>
+			</p>
+
+			<p>
+				Health Status: <span id="cat-status"></span>
+				<button id="change-status" type="button">Change</button>
+			</p>
+
+			<!-- Medications -->
+			<section class="medications">
+				<h3>Medications</h3>
+				<ul id="cat-medications"></ul>
+				<button id="add-med" type="button">+ Add Medication</button>
+			</section>
+
+			<!-- General Notes -->
+			<section class="general-notes">
+				<h3>General Notes</h3>
+				<ul id="cat-general-notes"></ul>
+				<button id="add-gen-note" type="button">+ Add General Note</button>
+			</section>
+
+			<!-- Medical Notes -->
+			<section class="medical-notes">
+				<h3>Medical Notes</h3>
+				<ul id="cat-medical-notes"></ul>
+				<button id="add-med-note" type="button">+ Add Medical Note</button>
+			</section>
+
+			<!-- Archive Cat -->
+			<button id="archive-cat" type="button">Archive Cat</button>
+		</section>
+
+		<section class="archived-cats">
+			<h2>Archived Cats</h2>
+			<ul id="archived-cats"></ul>
+		</section>
+
+		<section class="filter">
+			<label for="filter">Filter By</label>
+			<select id="filter">
+				<option value="all">All Cats</option>
+				<option value="need-attention">Cats Needing Attention</option>
+				<option value="prescribed-med">Cats Prescribed Medication</option>
+			</select>
+
+			<div id="location-filter" hidden>
+				<label for="filter-location">Location</label>
+				<input id="filter-location" type="text">
+			</div>
+
+			<div id="med-filter" hidden>
+				<label for="prescribed-med">Medication Name</label>
+				<input id="prescribed-med" type="text">
+			</div>
+
+			<button id="apply-filter" type="button">Apply Filter</button>
+		</section>
+
+
+		<!-- Messages and errors -->
+		<p id="message" role="status"></p>
+
+	</main>
+
+	<script src="app.js"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+<!-- <!doctype html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>CPSC 210 Project</title>
+		<title>Community Cat Registry</title>
 	</head>
 	<body>
-		<h1>CPSC 210 Project</h1>
+		<h1>Community Cat Registry</h1>
 		<p>The server is running. Try <a href="health">/health</a>.</p>
 		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
 	</body>
-</html>
+</html> -->

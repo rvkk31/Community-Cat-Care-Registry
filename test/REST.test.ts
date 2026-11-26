@@ -456,473 +456,362 @@ describe("User story 5 & 6 - Persistence", () => {
 	});
 });
 
-
 describe("User story 7 - Caregiver Visit Notes", () => {
-    test("Success outcome 1 - adding a general visit note", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Success outcome 1 - adding a general visit note", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat");
 
-        expect(response.status).to.equal(201);
-        expect(response.body).to.equal("Fed the cat");
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
-    });
+		expect(response.status).to.equal(201);
+		expect(response.body).to.equal("Fed the cat");
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+	});
 
-    test("Success outcome 1 - adding a medical visit note", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Success outcome 1 - adding a medical visit note", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/medical-notes", "Applied wound dressing"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/medical-notes", "Applied wound dressing");
 
-        expect(response.status).to.equal(201);
-        expect(response.body).to.equal("Applied wound dressing");
-        expect(service.registry.showMedNotes("CAT-001")).to.deep.equal([
-            "1. Applied wound dressing",
-        ]);
-    });
+		expect(response.status).to.equal(201);
+		expect(response.body).to.equal("Applied wound dressing");
+		expect(service.registry.showMedNotes("CAT-001")).to.deep.equal(["1. Applied wound dressing"]);
+	});
 
-    test("Success outcome 2 - adding another note does not overwrite previous notes", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Success outcome 2 - adding another note does not overwrite previous notes", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response1 = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat"
-        );
-        const response2 = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Refilled water"
-        );
+		const response1 = await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat");
+		const response2 = await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Refilled water");
 
-        expect(response1.status).to.equal(201);
-        expect(response2.status).to.equal(201);
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(response1.status).to.equal(201);
+		expect(response2.status).to.equal(201);
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["2. Refilled water", "1. Fed the cat"]);
+	});
 
-    test("Success outcome 3 - viewing general notes in reverse chronological order", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
-        service.registry.addGenNote("CAT-001", "Refilled water");
-        service.registry.addGenNote("CAT-001", "Checked appetite");
+	test("Success outcome 3 - viewing general notes in reverse chronological order", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
+		service.registry.addGenNote("CAT-001", "Refilled water");
+		service.registry.addGenNote("CAT-001", "Checked appetite");
 
-        const response = await dispatch(
-            routes, service, "GET", "/cats/CAT-001/general-notes", undefined
-        );
+		const response = await dispatch(routes, service, "GET", "/cats/CAT-001/general-notes", undefined);
 
-        expect(response.status).to.equal(200);
-        expect(response.body).to.deep.equal([
-            "3. Checked appetite",
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal(["3. Checked appetite", "2. Refilled water", "1. Fed the cat"]);
+	});
 
-    test("Success outcome 3 - viewing medical notes in reverse chronological order", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addMedNote("CAT-001", "Gave medication");
-        service.registry.addMedNote("CAT-001", "Checked wound");
+	test("Success outcome 3 - viewing medical notes in reverse chronological order", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addMedNote("CAT-001", "Gave medication");
+		service.registry.addMedNote("CAT-001", "Checked wound");
 
-        const response = await dispatch(
-            routes, service, "GET", "/cats/CAT-001/medical-notes", undefined
-        );
+		const response = await dispatch(routes, service, "GET", "/cats/CAT-001/medical-notes", undefined);
 
-        expect(response.status).to.equal(200);
-        expect(response.body).to.deep.equal([
-            "2. Checked wound",
-            "1. Gave medication",
-        ]);
-    });
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal(["2. Checked wound", "1. Gave medication"]);
+	});
 
-    test("Success outcome 4 - deleting a specific general note without affecting others", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
-        service.registry.addGenNote("CAT-001", "Refilled water");
-        service.registry.addGenNote("CAT-001", "Checked appetite");
+	test("Success outcome 4 - deleting a specific general note without affecting others", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
+		service.registry.addGenNote("CAT-001", "Refilled water");
+		service.registry.addGenNote("CAT-001", "Checked appetite");
 
-        const response = await dispatch(
-            routes, service, "DELETE", "/cats/CAT-001/general-notes/2", undefined
-        );
+		const response = await dispatch(routes, service, "DELETE", "/cats/CAT-001/general-notes/2", undefined);
 
-        expect(response.status).to.equal(200);
+		expect(response.status).to.equal(200);
 
-        const notes = await dispatch(
-            routes, service, "GET", "/cats/CAT-001/general-notes", undefined
-        );
+		const notes = await dispatch(routes, service, "GET", "/cats/CAT-001/general-notes", undefined);
 
-        expect(notes.body).to.deep.equal([
-            "2. Checked appetite",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(notes.body).to.deep.equal(["2. Checked appetite", "1. Fed the cat"]);
+	});
 
-    test("Success outcome 4 - deleting a medical note does not affect general notes", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
-        service.registry.addMedNote("CAT-001", "Gave medication");
-        service.registry.addMedNote("CAT-001", "Checked wound");
+	test("Success outcome 4 - deleting a medical note does not affect general notes", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
+		service.registry.addMedNote("CAT-001", "Gave medication");
+		service.registry.addMedNote("CAT-001", "Checked wound");
 
-        const response = await dispatch(
-            routes, service, "DELETE", "/cats/CAT-001/medical-notes/1", undefined
-        );
+		const response = await dispatch(routes, service, "DELETE", "/cats/CAT-001/medical-notes/1", undefined);
 
-        expect(response.status).to.equal(200);
-        expect(service.registry.showMedNotes("CAT-001")).to.deep.equal([
-            "1. Checked wound",
-        ]);
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([
-            "1. Fed the cat",
-        ]);
-    });
+		expect(response.status).to.equal(200);
+		expect(service.registry.showMedNotes("CAT-001")).to.deep.equal(["1. Checked wound"]);
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+	});
 
-    test("Error outcome 1 - adding a general note to a nonexistent cat", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome 1 - adding a general note to a nonexistent cat", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-099/general-notes", "Fed the cat"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-099/general-notes", "Fed the cat");
 
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([]);
-    });
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([]);
+	});
 
-    test("Error outcome 1 - adding a medical note to a nonexistent cat", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome 1 - adding a medical note to a nonexistent cat", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-099/medical-notes", "Gave medication"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-099/medical-notes", "Gave medication");
 
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.showMedNotes("CAT-001")).to.deep.equal([]);
-    });
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.showMedNotes("CAT-001")).to.deep.equal([]);
+	});
 
-    test("Error outcome 2 - deleting a nonexistent general note leaves notes unchanged", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
-        service.registry.addGenNote("CAT-001", "Refilled water");
+	test("Error outcome 2 - deleting a nonexistent general note leaves notes unchanged", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
+		service.registry.addGenNote("CAT-001", "Refilled water");
 
-        const response = await dispatch(
-            routes, service, "DELETE", "/cats/CAT-001/general-notes/5", undefined
-        );
+		const response = await dispatch(routes, service, "DELETE", "/cats/CAT-001/general-notes/5", undefined);
 
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["2. Refilled water", "1. Fed the cat"]);
+	});
 
-    test("Error outcome 2 - deleting a nonexistent medical note leaves notes unchanged", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addMedNote("CAT-001", "Gave medication");
+	test("Error outcome 2 - deleting a nonexistent medical note leaves notes unchanged", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addMedNote("CAT-001", "Gave medication");
 
-        const response = await dispatch(
-            routes, service, "DELETE", "/cats/CAT-001/medical-notes/5", undefined
-        );
+		const response = await dispatch(routes, service, "DELETE", "/cats/CAT-001/medical-notes/5", undefined);
 
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.showMedNotes("CAT-001")).to.deep.equal([
-            "1. Gave medication",
-        ]);
-    });
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.showMedNotes("CAT-001")).to.deep.equal(["1. Gave medication"]);
+	});
 
-    test("Error outcome - adding a note with invalid input", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome - adding a note with invalid input", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", 123
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", 123);
 
-        expect(response.status).to.equal(400);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([]);
-    });
+		expect(response.status).to.equal(400);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([]);
+	});
 
-    test("Error outcome - deleting a note using an invalid note number", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
+	test("Error outcome - deleting a note using an invalid note number", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
 
-        const response = await dispatch(
-            routes, service, "DELETE", "/cats/CAT-001/general-notes/abc", undefined
-        );
+		const response = await dispatch(routes, service, "DELETE", "/cats/CAT-001/general-notes/abc", undefined);
 
-        expect(response.status).to.equal(400);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.showGenNotes("CAT-001")).to.deep.equal([
-            "1. Fed the cat",
-        ]);
-    });
+		expect(response.status).to.equal(400);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+	});
 
-    test("Success outcome - general and medical notes persist after restarting", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Success outcome - general and medical notes persist after restarting", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat"
-        );
-        await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Refilled water"
-        );
-        await dispatch(
-            routes, service, "POST", "/cats/CAT-001/medical-notes", "Checked wound"
-        );
+		await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat");
+		await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Refilled water");
+		await dispatch(routes, service, "POST", "/cats/CAT-001/medical-notes", "Checked wound");
 
-        const restarted = await startService(path);
+		const restarted = await startService(path);
 
-        const generalResponse = await dispatch(
-            routes, restarted, "GET", "/cats/CAT-001/general-notes", undefined
-        );
-        const medicalResponse = await dispatch(
-            routes, restarted, "GET", "/cats/CAT-001/medical-notes", undefined
-        );
+		const generalResponse = await dispatch(routes, restarted, "GET", "/cats/CAT-001/general-notes", undefined);
+		const medicalResponse = await dispatch(routes, restarted, "GET", "/cats/CAT-001/medical-notes", undefined);
 
-        expect(generalResponse.status).to.equal(200);
-        expect(generalResponse.body).to.deep.equal([
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-        expect(medicalResponse.status).to.equal(200);
-        expect(medicalResponse.body).to.deep.equal([
-            "1. Checked wound",
-        ]);
-    });
+		expect(generalResponse.status).to.equal(200);
+		expect(generalResponse.body).to.deep.equal(["2. Refilled water", "1. Fed the cat"]);
+		expect(medicalResponse.status).to.equal(200);
+		expect(medicalResponse.body).to.deep.equal(["1. Checked wound"]);
+	});
 
-    test("Success outcome - deleted notes remain deleted after restarting", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Success outcome - deleted notes remain deleted after restarting", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat"
-        );
-        await dispatch(
-            routes, service, "POST", "/cats/CAT-001/general-notes", "Refilled water"
-        );
-        await dispatch(
-            routes, service, "DELETE", "/cats/CAT-001/general-notes/1", undefined
-        );
+		await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Fed the cat");
+		await dispatch(routes, service, "POST", "/cats/CAT-001/general-notes", "Refilled water");
+		await dispatch(routes, service, "DELETE", "/cats/CAT-001/general-notes/1", undefined);
 
-        const restarted = await startService(path);
+		const restarted = await startService(path);
 
-        expect(restarted.registry.showGenNotes("CAT-001")).to.deep.equal([
-            "1. Refilled water",
-        ]);
-    });
+		expect(restarted.registry.showGenNotes("CAT-001")).to.deep.equal(["1. Refilled water"]);
+	});
 });
-
 
 describe("User story 8 - Archiving Cats", () => {
-    test("Success outcome 1 - archiving an existing cat", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Success outcome 1 - archiving an existing cat", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 
-        expect(response.status).to.equal(200);
-        expect(response.body).to.equal("CAT-001");
-        expect(service.registry.getArchivedCats()).to.deep.equal([
-            { cat: new Cat("CAT-001", "Ash", "carpark"), reason: "Adopted" },
-        ]);
-    });
+		expect(response.status).to.equal(200);
+		expect(response.body).to.equal("CAT-001");
+		expect(service.registry.getArchivedCats()).to.deep.equal([
+			{ cat: new Cat("CAT-001", "Ash", "carpark"), reason: "Adopted" },
+		]);
+	});
 
-    test("Success outcome 2 - archived cat is removed from active registry", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addCat("CAT-002", "Oyen", "house");
+	test("Success outcome 2 - archived cat is removed from active registry", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addCat("CAT-002", "Oyen", "house");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 
-        expect(response.status).to.equal(200);
-        expect(service.registry.getAllCats()).to.deep.equal([
-            new Cat("CAT-002", "Oyen", "house"),
-        ]);
-    });
+		expect(response.status).to.equal(200);
+		expect(service.registry.getAllCats()).to.deep.equal([new Cat("CAT-002", "Oyen", "house")]);
+	});
 
-    test("Success outcome 3 - viewing archived cats with their reasons", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addCat("CAT-002", "Oyen", "house");
+	test("Success outcome 3 - viewing archived cats with their reasons", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addCat("CAT-002", "Oyen", "house");
 
-        await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
-        await dispatch(routes, service, "POST", "/cats/CAT-002/archive", "Relocated");
+		await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
+		await dispatch(routes, service, "POST", "/cats/CAT-002/archive", "Relocated");
 
-        const response = await dispatch(
-            routes, service, "GET", "/cats/archived", undefined
-        );
+		const response = await dispatch(routes, service, "GET", "/cats/archived", undefined);
 
-        expect(response.status).to.equal(200);
-        expect(response.body).to.deep.equal([
-            { cat: new Cat("CAT-001", "Ash", "carpark"), reason: "Adopted" },
-            { cat: new Cat("CAT-002", "Oyen", "house"), reason: "Relocated" },
-        ]);
-    });
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal([
+			{ cat: new Cat("CAT-001", "Ash", "carpark"), reason: "Adopted" },
+			{ cat: new Cat("CAT-002", "Oyen", "house"), reason: "Relocated" },
+		]);
+	});
 
-    test("Success outcome 4 - viewing an empty archive", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
+	test("Success outcome 4 - viewing an empty archive", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
 
-        const response = await dispatch(
-            routes, service, "GET", "/cats/archived", undefined
-        );
+		const response = await dispatch(routes, service, "GET", "/cats/archived", undefined);
 
-        expect(response.status).to.equal(200);
-        expect(response.body).to.deep.equal([]);
-    });
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal([]);
+	});
 
-    test("Success outcome 5 - archived cat retains its status, medications and notes", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.changeStatus("CAT-001", "monitor");
-        service.registry.addMed("CAT-001", "Antibiotic", 2, "with food");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
-        service.registry.addMedNote("CAT-001", "Checked wound");
+	test("Success outcome 5 - archived cat retains its status, medications and notes", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.changeStatus("CAT-001", "monitor");
+		service.registry.addMed("CAT-001", "Antibiotic", 2, "with food");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
+		service.registry.addMedNote("CAT-001", "Checked wound");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 
-        const archivedCat = service.registry.getArchivedCats()[0].cat;
+		const archivedCat = service.registry.getArchivedCats()[0].cat;
 
-        expect(response.status).to.equal(200);
-        expect(archivedCat.getHealthStatus()).to.equal("monitor");
-        expect(archivedCat.getMedArray()).to.have.length(1);
-        expect(archivedCat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
-        expect(archivedCat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
-    });
+		expect(response.status).to.equal(200);
+		expect(archivedCat.getHealthStatus()).to.equal("monitor");
+		expect(archivedCat.getMedArray()).to.have.length(1);
+		expect(archivedCat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
+		expect(archivedCat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
+	});
 
-    test("Error outcome 1 - archiving a cat that does not exist", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome 1 - archiving a cat that does not exist", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-099/archive", "Adopted"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-099/archive", "Adopted");
 
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.getArchivedCats()).to.deep.equal([]);
-        expect(service.registry.getAllCats()).to.have.length(1);
-    });
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.getArchivedCats()).to.deep.equal([]);
+		expect(service.registry.getAllCats()).to.have.length(1);
+	});
 
-    test("Error outcome 2 - archiving with an empty reason", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome 2 - archiving with an empty reason", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", ""
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "");
 
-        expect(response.status).to.equal(400);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.getArchivedCats()).to.deep.equal([]);
-        expect(service.registry.getAllCats()).to.have.length(1);
-    });
+		expect(response.status).to.equal(400);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.getArchivedCats()).to.deep.equal([]);
+		expect(service.registry.getAllCats()).to.have.length(1);
+	});
 
-    test("Error outcome 2 - archiving with a whitespace-only reason", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome 2 - archiving with a whitespace-only reason", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "   "
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "   ");
 
-        expect(response.status).to.equal(400);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.getArchivedCats()).to.deep.equal([]);
-        expect(service.registry.getAllCats()).to.have.length(1);
-    });
+		expect(response.status).to.equal(400);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.getArchivedCats()).to.deep.equal([]);
+		expect(service.registry.getAllCats()).to.have.length(1);
+	});
 
-    test("Error outcome 3 - archiving an already archived cat", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+	test("Error outcome 3 - archiving an already archived cat", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
+		await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "Relocated"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Relocated");
 
-        expect(response.status).to.equal(404);
-        expect(response.body).to.have.property("error").that.is.a("string");
-        expect(service.registry.getArchivedCats()).to.have.length(1);
-        expect(service.registry.getArchivedCats()[0].reason).to.equal("Adopted");
-    });
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+		expect(service.registry.getArchivedCats()).to.have.length(1);
+		expect(service.registry.getArchivedCats()[0].reason).to.equal("Adopted");
+	});
 
-    test("Success outcome 6 - archived cats persist after restarting", async () => {
-        const service: AppService = { registry: new Registry(), path: path };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
-        service.registry.addCat("CAT-002", "Oyen", "house");
-        service.registry.changeStatus("CAT-001", "monitor");
-        service.registry.addMed("CAT-001", "Antibiotic", 2, "with food");
-        service.registry.addGenNote("CAT-001", "Fed the cat");
-        service.registry.addMedNote("CAT-001", "Checked wound");
+	test("Success outcome 6 - archived cats persist after restarting", async () => {
+		const service: AppService = { registry: new Registry(), path: path };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
+		service.registry.addCat("CAT-002", "Oyen", "house");
+		service.registry.changeStatus("CAT-001", "monitor");
+		service.registry.addMed("CAT-001", "Antibiotic", 2, "with food");
+		service.registry.addGenNote("CAT-001", "Fed the cat");
+		service.registry.addMedNote("CAT-001", "Checked wound");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 
-        expect(response.status).to.equal(200);
+		expect(response.status).to.equal(200);
 
-        const restarted = await startService(path);
+		const restarted = await startService(path);
 
-        const archiveResponse = await dispatch(
-            routes, restarted, "GET", "/cats/archived", undefined
-        );
+		const archiveResponse = await dispatch(routes, restarted, "GET", "/cats/archived", undefined);
 
-        expect(archiveResponse.status).to.equal(200);
-        expect(archiveResponse.body).to.have.length(1);
+		expect(archiveResponse.status).to.equal(200);
+		expect(archiveResponse.body).to.have.length(1);
 
-        expect(restarted.registry.getAllCats()).to.deep.equal([
-            new Cat("CAT-002", "Oyen", "house"),
-        ]);
+		expect(restarted.registry.getAllCats()).to.deep.equal([new Cat("CAT-002", "Oyen", "house")]);
 
-        const archivedCat = restarted.registry.getArchivedCats()[0];
+		const archivedCat = restarted.registry.getArchivedCats()[0];
 
-        expect(archivedCat.reason).to.equal("Adopted");
-        expect(archivedCat.cat.getId()).to.equal("CAT-001");
-        expect(archivedCat.cat.getHealthStatus()).to.equal("monitor");
-        expect(archivedCat.cat.getMedArray()).to.have.length(1);
-        expect(archivedCat.cat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
-        expect(archivedCat.cat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
-    });
+		expect(archivedCat.reason).to.equal("Adopted");
+		expect(archivedCat.cat.getId()).to.equal("CAT-001");
+		expect(archivedCat.cat.getHealthStatus()).to.equal("monitor");
+		expect(archivedCat.cat.getMedArray()).to.have.length(1);
+		expect(archivedCat.cat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
+		expect(archivedCat.cat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
+	});
 
-    test("Error outcome 4 - failed save when archiving", async () => {
-        const fakeDir = join(dir, "blocker");
-        await writeFile(fakeDir, "I am a file");
-        const badPath = join(fakeDir, "registry.json");
+	test("Error outcome 4 - failed save when archiving", async () => {
+		const fakeDir = join(dir, "blocker");
+		await writeFile(fakeDir, "I am a file");
+		const badPath = join(fakeDir, "registry.json");
 
-        const service: AppService = { registry: new Registry(), path: badPath };
-        service.registry.addCat("CAT-001", "Ash", "carpark");
+		const service: AppService = { registry: new Registry(), path: badPath };
+		service.registry.addCat("CAT-001", "Ash", "carpark");
 
-        const response = await dispatch(
-            routes, service, "POST", "/cats/CAT-001/archive", "Adopted"
-        );
+		const response = await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 
-        expect(response.status).to.equal(500);
-        expect(response.body).to.have.property("error").that.is.a("string");
-    });
+		expect(response.status).to.equal(500);
+		expect(response.body).to.have.property("error").that.is.a("string");
+	});
 });
-
-

@@ -526,304 +526,266 @@ describe("Directly testing Cat and Med classes", () => {
 	});
 });
 
-
 describe("Success and Error outcomes from User Story 7", () => {
-    test("Success outcome 1 - adding a general visit note to an existing cat", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 1 - adding a general visit note to an existing cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+	});
 
-    test("Success outcome 1 - adding a medical visit note to an existing cat", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 1 - adding a medical visit note to an existing cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        newRegistry.addMedNote("CAT-001", "Applied wound dressing");
+		newRegistry.addMedNote("CAT-001", "Applied wound dressing");
 
-        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal(["1. Applied wound dressing"]);
-    });
+		expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal(["1. Applied wound dressing"]);
+	});
 
-    test("Success outcome 2 - adding another note does not overwrite previous notes", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 2 - adding another note does not overwrite previous notes", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addGenNote("CAT-001", "Refilled water");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addGenNote("CAT-001", "Refilled water");
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["2. Refilled water", "1. Fed the cat"]);
+	});
 
-    test("Success outcome 3 - viewing visit notes in reverse chronological order", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 3 - viewing visit notes in reverse chronological order", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addGenNote("CAT-001", "Refilled water");
-        newRegistry.addGenNote("CAT-001", "Checked appetite");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addGenNote("CAT-001", "Refilled water");
+		newRegistry.addGenNote("CAT-001", "Checked appetite");
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
-            "3. Checked appetite",
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
+			"3. Checked appetite",
+			"2. Refilled water",
+			"1. Fed the cat",
+		]);
+	});
 
-    test("Success outcome 4 - deleting a specific general note without affecting other notes", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 4 - deleting a specific general note without affecting other notes", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addGenNote("CAT-001", "Refilled water");
-        newRegistry.addGenNote("CAT-001", "Checked appetite");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addGenNote("CAT-001", "Refilled water");
+		newRegistry.addGenNote("CAT-001", "Checked appetite");
 
-        newRegistry.removeGenNote("CAT-001", 2);
+		newRegistry.removeGenNote("CAT-001", 2);
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
-            "2. Checked appetite",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["2. Checked appetite", "1. Fed the cat"]);
+	});
 
-    test("Success outcome 4 - deleting a medical note does not affect general notes", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 4 - deleting a medical note does not affect general notes", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addMedNote("CAT-001", "Gave medication");
-        newRegistry.addMedNote("CAT-001", "Checked wound");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addMedNote("CAT-001", "Gave medication");
+		newRegistry.addMedNote("CAT-001", "Checked wound");
 
-        newRegistry.removeMedNote("CAT-001", 1);
+		newRegistry.removeMedNote("CAT-001", 1);
 
-        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([
-            "1. Checked wound",
-        ]);
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
-            "1. Fed the cat",
-        ]);
-    });
+		expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal(["1. Checked wound"]);
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+	});
 
-    test("Error outcome 1 - adding a general note for a cat that does not exist", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Error outcome 1 - adding a general note for a cat that does not exist", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        expect(() => newRegistry.addGenNote("CAT-099", "Fed the cat")).to.throw(
-            "Cat with this id does not exist in the registry"
-        );
+		expect(() => newRegistry.addGenNote("CAT-099", "Fed the cat")).to.throw(
+			"Cat with this id does not exist in the registry",
+		);
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([]);
+	});
 
-    test("Error outcome 1 - adding a medical note for a cat that does not exist", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Error outcome 1 - adding a medical note for a cat that does not exist", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        expect(() => newRegistry.addMedNote("CAT-099", "Gave medication")).to.throw(
-            "Cat with this id does not exist in the registry"
-        );
+		expect(() => newRegistry.addMedNote("CAT-099", "Gave medication")).to.throw(
+			"Cat with this id does not exist in the registry",
+		);
 
-        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([]);
-    });
+		expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([]);
+	});
 
-    test("Error outcome 2 - deleting a general note that does not exist", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addGenNote("CAT-001", "Refilled water");
+	test("Error outcome 2 - deleting a general note that does not exist", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addGenNote("CAT-001", "Refilled water");
 
-        expect(() => newRegistry.removeGenNote("CAT-001", 3)).to.throw(
-            "Note does not exist"
-        );
+		expect(() => newRegistry.removeGenNote("CAT-001", 3)).to.throw("Note does not exist");
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal([
-            "2. Refilled water",
-            "1. Fed the cat",
-        ]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["2. Refilled water", "1. Fed the cat"]);
+	});
 
-    test("Error outcome 2 - deleting a medical note that does not exist", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addMedNote("CAT-001", "Gave medication");
+	test("Error outcome 2 - deleting a medical note that does not exist", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addMedNote("CAT-001", "Gave medication");
 
-        expect(() => newRegistry.removeMedNote("CAT-001", 2)).to.throw(
-            "Note does not exist"
-        );
+		expect(() => newRegistry.removeMedNote("CAT-001", 2)).to.throw("Note does not exist");
 
-        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([
-            "1. Gave medication",
-        ]);
-    });
+		expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal(["1. Gave medication"]);
+	});
 
-    test("Success outcome 5 - notes added to one cat do not affect another cat", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+	test("Success outcome 5 - notes added to one cat do not affect another cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addMedNote("CAT-002", "Checked wound");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addMedNote("CAT-002", "Checked wound");
 
-        expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
-        expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([]);
-        expect(newRegistry.showGenNotes("CAT-002")).to.deep.equal([]);
-        expect(newRegistry.showMedNotes("CAT-002")).to.deep.equal(["1. Checked wound"]);
-    });
+		expect(newRegistry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
+		expect(newRegistry.showMedNotes("CAT-001")).to.deep.equal([]);
+		expect(newRegistry.showGenNotes("CAT-002")).to.deep.equal([]);
+		expect(newRegistry.showMedNotes("CAT-002")).to.deep.equal(["1. Checked wound"]);
+	});
 });
-
 
 describe("Success and Error outcomes from User Story 8", () => {
-    test("Success outcome 1 - archiving an existing cat", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Success outcome 1 - archiving an existing cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        const archivedId = newRegistry.archiveCat("CAT-001", "Adopted");
+		const archivedId = newRegistry.archiveCat("CAT-001", "Adopted");
 
-        expect(archivedId).to.equal("CAT-001");
-        expect(newRegistry.getArchivedCats()).to.deep.equal([
-            { cat: new Cat("CAT-001", "Ash", "first-floor-carpark"), reason: "Adopted" },
-        ]);
-    });
+		expect(archivedId).to.equal("CAT-001");
+		expect(newRegistry.getArchivedCats()).to.deep.equal([
+			{ cat: new Cat("CAT-001", "Ash", "first-floor-carpark"), reason: "Adopted" },
+		]);
+	});
 
-    test("Success outcome 2 - archived cat is removed from active registry", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+	test("Success outcome 2 - archived cat is removed from active registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-        newRegistry.archiveCat("CAT-001", "Adopted");
+		newRegistry.archiveCat("CAT-001", "Adopted");
 
-        expect(newRegistry.getAllCats()).to.deep.equal([
-            new Cat("CAT-002", "Oyen", "second-floor-carpark"),
-        ]);
-        expect(() => newRegistry.getCat("CAT-001")).to.throw(
-            "Cat with this id does not exist in the registry"
-        );
-    });
+		expect(newRegistry.getAllCats()).to.deep.equal([new Cat("CAT-002", "Oyen", "second-floor-carpark")]);
+		expect(() => newRegistry.getCat("CAT-001")).to.throw("Cat with this id does not exist in the registry");
+	});
 
-    test("Success outcome 3 - archiving one cat does not affect other cats", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
-        newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
+	test("Success outcome 3 - archiving one cat does not affect other cats", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+		newRegistry.addCat("CAT-003", "Mimi", "first-floor-carpark");
 
-        newRegistry.archiveCat("CAT-002", "Relocated");
+		newRegistry.archiveCat("CAT-002", "Relocated");
 
-        expect(newRegistry.getAllCats()).to.deep.equal([
-            new Cat("CAT-001", "Ash", "first-floor-carpark"),
-            new Cat("CAT-003", "Mimi", "first-floor-carpark"),
-        ]);
-        expect(newRegistry.getArchivedCats()).to.have.length(1);
-    });
+		expect(newRegistry.getAllCats()).to.deep.equal([
+			new Cat("CAT-001", "Ash", "first-floor-carpark"),
+			new Cat("CAT-003", "Mimi", "first-floor-carpark"),
+		]);
+		expect(newRegistry.getArchivedCats()).to.have.length(1);
+	});
 
-    test("Success outcome 4 - archiving multiple cats preserves their reasons", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
+	test("Success outcome 4 - archiving multiple cats preserves their reasons", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addCat("CAT-002", "Oyen", "second-floor-carpark");
 
-        newRegistry.archiveCat("CAT-001", "Adopted");
-        newRegistry.archiveCat("CAT-002", "Relocated");
+		newRegistry.archiveCat("CAT-001", "Adopted");
+		newRegistry.archiveCat("CAT-002", "Relocated");
 
-        expect(newRegistry.getArchivedCats()).to.deep.equal([
-            { cat: new Cat("CAT-001", "Ash", "first-floor-carpark"), reason: "Adopted" },
-            { cat: new Cat("CAT-002", "Oyen", "second-floor-carpark"), reason: "Relocated" },
-        ]);
-        expect(newRegistry.getAllCats()).to.deep.equal([]);
-    });
+		expect(newRegistry.getArchivedCats()).to.deep.equal([
+			{ cat: new Cat("CAT-001", "Ash", "first-floor-carpark"), reason: "Adopted" },
+			{ cat: new Cat("CAT-002", "Oyen", "second-floor-carpark"), reason: "Relocated" },
+		]);
+		expect(newRegistry.getAllCats()).to.deep.equal([]);
+	});
 
-    test("Success outcome 5 - archived cat retains its health status and medications", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.changeStatus("CAT-001", "monitor");
-        newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
+	test("Success outcome 5 - archived cat retains its health status and medications", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.changeStatus("CAT-001", "monitor");
+		newRegistry.addMed("CAT-001", "Antibiotic", 2, "Give with food");
 
-        newRegistry.archiveCat("CAT-001", "Transferred to shelter");
+		newRegistry.archiveCat("CAT-001", "Transferred to shelter");
 
-        const archivedCat = newRegistry.getArchivedCats()[0].cat;
+		const archivedCat = newRegistry.getArchivedCats()[0].cat;
 
-        expect(archivedCat.getHealthStatus()).to.equal("monitor");
-        expect(archivedCat.getMedArray()).to.deep.equal([
-            new Med("Antibiotic", 2, "Give with food"),
-        ]);
-    });
+		expect(archivedCat.getHealthStatus()).to.equal("monitor");
+		expect(archivedCat.getMedArray()).to.deep.equal([new Med("Antibiotic", 2, "Give with food")]);
+	});
 
-    test("Success outcome 6 - archived cat retains its general and medical notes", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.addGenNote("CAT-001", "Fed the cat");
-        newRegistry.addMedNote("CAT-001", "Checked wound");
+	test("Success outcome 6 - archived cat retains its general and medical notes", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.addGenNote("CAT-001", "Fed the cat");
+		newRegistry.addMedNote("CAT-001", "Checked wound");
 
-        newRegistry.archiveCat("CAT-001", "Adopted");
+		newRegistry.archiveCat("CAT-001", "Adopted");
 
-        const archivedCat = newRegistry.getArchivedCats()[0].cat;
+		const archivedCat = newRegistry.getArchivedCats()[0].cat;
 
-        expect(archivedCat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
-        expect(archivedCat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
-    });
+		expect(archivedCat.getGenNotes()).to.deep.equal(["1. Fed the cat"]);
+		expect(archivedCat.getMedNotes()).to.deep.equal(["1. Checked wound"]);
+	});
 
-    test("Error outcome 1 - archiving a cat that does not exist", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Error outcome 1 - archiving a cat that does not exist", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        expect(() => newRegistry.archiveCat("CAT-099", "Adopted")).to.throw(
-            "Cat does not exist in the registry"
-        );
+		expect(() => newRegistry.archiveCat("CAT-099", "Adopted")).to.throw("Cat does not exist in the registry");
 
-        expect(newRegistry.getArchivedCats()).to.deep.equal([]);
-        expect(newRegistry.getAllCats()).to.deep.equal([
-            new Cat("CAT-001", "Ash", "first-floor-carpark"),
-        ]);
-    });
+		expect(newRegistry.getArchivedCats()).to.deep.equal([]);
+		expect(newRegistry.getAllCats()).to.deep.equal([new Cat("CAT-001", "Ash", "first-floor-carpark")]);
+	});
 
-    test("Error outcome 2 - archiving a cat with an empty reason", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Error outcome 2 - archiving a cat with an empty reason", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        expect(() => newRegistry.archiveCat("CAT-001", "")).to.throw(
-            "Reason for archiving cannot be empty"
-        );
+		expect(() => newRegistry.archiveCat("CAT-001", "")).to.throw("Reason for archiving cannot be empty");
 
-        expect(newRegistry.getArchivedCats()).to.deep.equal([]);
-        expect(newRegistry.getAllCats()).to.have.length(1);
-    });
+		expect(newRegistry.getArchivedCats()).to.deep.equal([]);
+		expect(newRegistry.getAllCats()).to.have.length(1);
+	});
 
-    test("Error outcome 2 - archiving a cat with whitespace-only reason", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+	test("Error outcome 2 - archiving a cat with whitespace-only reason", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
 
-        expect(() => newRegistry.archiveCat("CAT-001", "   ")).to.throw(
-            "Reason for archiving cannot be empty"
-        );
+		expect(() => newRegistry.archiveCat("CAT-001", "   ")).to.throw("Reason for archiving cannot be empty");
 
-        expect(newRegistry.getArchivedCats()).to.deep.equal([]);
-        expect(newRegistry.getAllCats()).to.have.length(1);
-    });
+		expect(newRegistry.getArchivedCats()).to.deep.equal([]);
+		expect(newRegistry.getAllCats()).to.have.length(1);
+	});
 
-    test("Error outcome 3 - attempting to archive an already archived cat", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.archiveCat("CAT-001", "Adopted");
+	test("Error outcome 3 - attempting to archive an already archived cat", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.archiveCat("CAT-001", "Adopted");
 
-        expect(() => newRegistry.archiveCat("CAT-001", "Relocated")).to.throw(
-            "Cat does not exist in the registry"
-        );
+		expect(() => newRegistry.archiveCat("CAT-001", "Relocated")).to.throw("Cat does not exist in the registry");
 
-        expect(newRegistry.getArchivedCats()).to.have.length(1);
-        expect(newRegistry.getArchivedCats()[0].reason).to.equal("Adopted");
-    });
+		expect(newRegistry.getArchivedCats()).to.have.length(1);
+		expect(newRegistry.getArchivedCats()[0].reason).to.equal("Adopted");
+	});
 
-    test("Success outcome 7 - modifying returned archived array does not affect registry", () => {
-        const newRegistry: Registry = new Registry();
-        newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
-        newRegistry.archiveCat("CAT-001", "Adopted");
+	test("Success outcome 7 - modifying returned archived array does not affect registry", () => {
+		const newRegistry: Registry = new Registry();
+		newRegistry.addCat("CAT-001", "Ash", "first-floor-carpark");
+		newRegistry.archiveCat("CAT-001", "Adopted");
 
-        const archivedCats = newRegistry.getArchivedCats();
-        archivedCats.pop();
+		const archivedCats = newRegistry.getArchivedCats();
+		archivedCats.pop();
 
-        expect(newRegistry.getArchivedCats()).to.have.length(1);
-    });
+		expect(newRegistry.getArchivedCats()).to.have.length(1);
+	});
 });
-

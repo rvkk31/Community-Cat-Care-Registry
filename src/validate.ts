@@ -96,46 +96,49 @@ export function parseMed(body: unknown): ParsedMed {
 
 /**
  * Validates the Cat info
- * 
+ *
  * @param cat the supposed CatObj which is unknown
  * @returns {boolean} true if cat is CatObj, false otherwise
  */
 export function validateCat(cat: unknown): cat is CatObj {
-    return (
-        cat !== null &&
-        typeof cat === "object" &&
-        "id" in cat &&
-        typeof cat.id === "string" &&
-        cat.id !== "" &&
-        "name" in cat &&
-        typeof cat.name === "string" &&
-        cat.name !== "" &&
-        "location" in cat &&
-        typeof cat.location === "string" &&
-        cat.location !== "" &&
-        "healthStatus" in cat &&
-        isStatus(cat.healthStatus) &&
-        "meds" in cat &&
-        Array.isArray(cat.meds)
-    );
+	return (
+		cat !== null &&
+		typeof cat === "object" &&
+		"id" in cat &&
+		typeof cat.id === "string" &&
+		cat.id !== "" &&
+		"name" in cat &&
+		typeof cat.name === "string" &&
+		cat.name !== "" &&
+		"location" in cat &&
+		typeof cat.location === "string" &&
+		cat.location !== "" &&
+		"healthStatus" in cat &&
+		isStatus(cat.healthStatus) &&
+		"meds" in cat &&
+		Array.isArray(cat.meds)
+	);
 }
 
 /**
  * Validates the Notes info
- * 
- * @param cat the CatObj 
+ *
+ * @param cat the CatObj
  * @returns {boolean} true if notes are array of strings with correct format, false otherwise
  */
 export function validateNotes(cat: CatObj): boolean {
-	return Array.isArray(cat.genNotes) && Array.isArray(cat.medNotes)
-	&& cat.genNotes.every((note: unknown) => typeof note === "string" && /^\d+\. /.test(note))
-	&& cat.medNotes.every((note: unknown) => typeof note === "string" && /^\d+\. /.test(note))
+	return (
+		Array.isArray(cat.genNotes) &&
+		Array.isArray(cat.medNotes) &&
+		cat.genNotes.every((note: unknown) => typeof note === "string" && /^\d+\. /.test(note)) &&
+		cat.medNotes.every((note: unknown) => typeof note === "string" && /^\d+\. /.test(note))
+	);
 }
 
 /**
  * Validates the Med info
- * 
- * @param cat the supposed MedObj 
+ *
+ * @param cat the supposed MedObj
  * @returns {boolean} true if med is MedObj, false otherwise
  */
 export function validateMed(med: unknown): med is MedObj {
@@ -163,15 +166,15 @@ export function validateMed(med: unknown): med is MedObj {
  * activeCats and archivedCats arrays, false otherwise
  */
 export function validateResult(value: unknown): value is {
-    activeCats: CatObj[];
-    archivedCats: { cat: CatObj; reason: string }[];
+	activeCats: CatObj[];
+	archivedCats: { cat: CatObj; reason: string }[];
 } {
-    return (
-        value !== null &&
-        typeof value === "object" &&
-        "activeCats" in value &&
-        "archivedCats" in value &&
-        Array.isArray(value.activeCats) &&
-        Array.isArray(value.archivedCats)
-    );
+	return (
+		value !== null &&
+		typeof value === "object" &&
+		"activeCats" in value &&
+		"archivedCats" in value &&
+		Array.isArray(value.activeCats) &&
+		Array.isArray(value.archivedCats)
+	);
 }

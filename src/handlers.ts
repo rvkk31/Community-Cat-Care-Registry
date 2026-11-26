@@ -287,7 +287,7 @@ export async function addGenNote(request: HttpRequest, service: AppService): Pro
 		return fail(500, "Unexpected server error");
 	}
 	try {
-		service.registry.addGenNote(request.params.id, parseNote)
+		service.registry.addGenNote(request.params.id, parseNote);
 	} catch (error) {
 		if (error instanceof Error) {
 			return fail(404, error.message);
@@ -300,7 +300,7 @@ export async function addGenNote(request: HttpRequest, service: AppService): Pro
 		return fail(500, saved.error);
 	}
 
-	return respond(201, parseNote); 
+	return respond(201, parseNote);
 }
 
 /**
@@ -322,7 +322,7 @@ export async function addMedNote(request: HttpRequest, service: AppService): Pro
 		return fail(500, "Unexpected server error");
 	}
 	try {
-		service.registry.addMedNote(request.params.id, parseNote)
+		service.registry.addMedNote(request.params.id, parseNote);
 	} catch (error) {
 		if (error instanceof Error) {
 			return fail(404, error.message);
@@ -335,7 +335,7 @@ export async function addMedNote(request: HttpRequest, service: AppService): Pro
 		return fail(500, saved.error);
 	}
 
-	return respond(201, parseNote); 
+	return respond(201, parseNote);
 }
 
 /**
@@ -379,7 +379,7 @@ export async function removeGenNote(request: HttpRequest, service: AppService): 
 		return fail(500, saved.error);
 	}
 
-	return respond(200, removedNote); 
+	return respond(200, removedNote);
 }
 
 /**
@@ -423,7 +423,7 @@ export async function removeMedNote(request: HttpRequest, service: AppService): 
 		return fail(500, saved.error);
 	}
 
-	return respond(200, removedNote); 
+	return respond(200, removedNote);
 }
 
 /**
