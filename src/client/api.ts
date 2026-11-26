@@ -1,6 +1,7 @@
 import type { Result } from "@ubccpsc/210-toolkit/core";
 import { Status } from "../cat";
 import { Med } from "../Med";
+import { isStatus } from "../validate";
 
 
 /** The shape of `fetch`: the browser's own function has this type. */
@@ -19,9 +20,13 @@ export type CatDetails = {
     name: string;
     location: string;
     healthStatus: Status;
-    medications: Med[];
-    generalNotes: string[];
-    medicalNotes: string[];
+    medications: MedData[];  
+};
+
+export type MedData = {
+    name: string;
+    dosage: number;
+    instructions: string;
 };
 
 /**
@@ -78,7 +83,7 @@ function toList<T>(value: unknown, toItem: (item: unknown) => Result<T, string>)
  * Checks that a value is a Cat Object.
  *
  * @param {unknown} value one entry of the GET /stations body
- * @returns {Result<StationSummary, string>} the summary, or "expected a station object" or the
+ * @returns {Result<StationSummary, string>} the summary, or "expected a cat object" or the
  *   first bad field's error
  */
 function toCatSummary(value: unknown): Result<CatSummary, string> {
@@ -102,6 +107,75 @@ function toCatSummary(value: unknown): Result<CatSummary, string> {
 }
 
 /**
+ * Checks that a value is a numbered string
+ *
+ * @param {unknown} value one entry of the cats/:id/general-notes body
+ * @returns {Result<StationSummary, string>} the notes, or "expected a list" or the
+ *   first bad rows error
+ */
+export function toNotes(value: unknown): Result<string[], string> {
+    if (Array.isArray(value) === false) {
+		return { ok: false, error: "expected a list" };
+	}
+
+    for (const note of value) {
+        if (typeof note !== "string" || !/^\d+\. /.test(note)) {
+            return { ok: false, error: "expected a numbered note" };
+        }
+    }
+
+    return { ok: true, value: value };
+}
+
+/**
+ * Checks that a value is a valid cat object.
+ *
+ * @param {unknown} value the parsed body of GET /cats/:id
+ * @returns {Result<CatDetails, string>} the cat's details, or an error if
+ *   the value is not a valid cat object or contains invalid fields
+ */
+export function toCat(value: unknown): Result<CatDetails, string> {
+    const fields = fieldsOf(value);
+
+    if (fields === undefined) {
+        return { ok: false, error: "expected a cat object" };
+    }
+
+    const id = stringField(fields, "id");
+    const name = stringField(fields, "name");
+    const location = stringField(fields, "location");
+    const healthStatus = validStatus(fields, "healthstatus");
+    const medications = isMedArray(fields, "medication");
+
+    if (id.ok === false) {
+        return id;
+    }
+    if (name.ok === false) {
+        return name;
+    }
+    if (location.ok === false) {
+        return location;
+    }
+    if (healthStatus.ok === false) {
+        return healthStatus;
+    }
+    if (medications.ok === false) {
+        return medications;
+    }
+
+    return {
+        ok: true,
+        value: {
+            id: id.value,
+            name: name.value,
+            location: location.value,
+            healthStatus: healthStatus.value,
+            medications: medications.value
+        }
+    };
+}
+
+/**
  * One field that must be a non-empty string.
  *
  * @param {Record<string, unknown>} fields an object's fields
@@ -114,6 +188,69 @@ function stringField(fields: Record<string, unknown>, name: string): Result<stri
 		return { ok: false, error: "expected a string for " + name };
 	}
 	return { ok: true, value: value };
+}
+
+/**
+ * Checks that a field contains a valid cat health status.
+ *
+ * @param {Record<string, unknown>} fields the object's fields
+ * @param {string} name the field to check
+ * @returns {Result<Status, string>} the valid health status, or an error
+ *   if the field is not "healthy", "monitor", or "needs-vet"
+ */
+function validStatus(fields: Record<string, unknown>, name: string): Result<Status, string> {
+    const value = fields[name];
+	if (value !== "healthy" && value !== "monitor" && value !== "needs-vet") {
+		return { ok: false, error: "expected a status for " + name };
+	}
+	return { ok: true, value: value };
+}
+
+/**
+ * Checks that a field contains an array of valid medication objects.
+ *
+ * @param {Record<string, unknown>} fields the object's fields
+ * @param {string} name the field to check
+ * @returns {Result<MedData[], string>} the validated medications, or an error
+ *   if the field is not an array or contains an invalid medication
+ */
+function isMedArray(fields: Record<string, unknown>, name: string): Result<MedData[], string> {
+    const value = fields[name];
+
+    if (!Array.isArray(value)) {
+        return { ok: false, error: "expected a list for " + name };
+    }
+
+    const meds: MedData[] = [];
+
+    for (const med of value) {
+        const medFields = fieldsOf(med);
+
+        if (medFields === undefined) {
+            return { ok: false, error: "expected a medication object" };
+        }
+
+        const medName = stringField(medFields, "name");
+        const instructions = stringField(medFields, "instructions");
+        const dosage = medFields.dosage;
+
+        if (medName.ok === false) {
+            return medName;
+        }
+        if (instructions.ok === false) {
+            return instructions;
+        }
+        if (typeof dosage !== "number" || !Number.isFinite(dosage) || dosage <= 0) {
+            return { ok: false, error: "expected a positive dosage" };
+        }
+
+        meds.push({
+            name: medName.value,
+            dosage: dosage,
+            instructions: instructions.value
+        });
+    }
+    return { ok: true, value: meds };
 }
 
 // --- talking to the service --------------------------------------------------
@@ -186,3 +323,49 @@ export async function getCats(fetchLike: FetchLike): Promise<Result<CatSummary[]
 	return toList(body.value, toCatSummary);
 }
 
+/**
+ * GET /cats/:id: a cat in the registry
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @returns {Promise<Result<CatDetails, string>>} the cat; otherwise getJson's error, or a
+ *   shape error if the body is malformed
+ */
+export async function getACat(fetchLike: FetchLike, id: string): Promise<Result<CatDetails, string>> {
+	const body = await getJson(fetchLike, "cats/" + encodeURIComponent(id));
+	if (body.ok === false) {
+		return body;
+	}
+	return toCat(body.value);
+}
+
+/**
+ * GET cats/:id/general-notes: a cats general notes
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @returns {Promise<Result<string[], string>>} the cat's general notes; otherwise getJson's error, or a
+ *   shape error if the body is malformed
+ */
+export async function getGenNotes(fetchLike: FetchLike, id: string): Promise<Result<string[], string>> {
+    const notes = await getJson(fetchLike, "cats/" + encodeURIComponent(id) + "/general-notes");
+    if (notes.ok === false) {
+        return notes
+    }
+
+    return toNotes(notes.value);
+}
+
+/**
+ * GET cats/:id/medical-notes: a cats medical notes
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @returns {Promise<Result<string[], string>>} the cat's medical notes; otherwise getJson's error, or a
+ *   shape error if the body is malformed
+ */
+export async function getMedNotes(fetchLike: FetchLike, id: string): Promise<Result<string[], string>> {
+    const notes = await getJson(fetchLike, "cats/" + encodeURIComponent(id) + "/medical-notes");
+    if (notes.ok === false) {
+        return notes
+    }
+
+    return toNotes(notes.value);
+}
