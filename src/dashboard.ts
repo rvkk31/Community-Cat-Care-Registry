@@ -1,11 +1,14 @@
-import { type CatSummary, changeLoc, changeSts, type FetchLike, getACat, getCats, getGenNotes, getMedNotes } from "./client/api";
+import { addNewGenNote, addNewMed, addNewMedNote, type CatSummary, changeLoc, changeSts, deleteExisitingGenNote, deleteExisitingMedNote, type FetchLike, getACat, getCats, getGenNotes, getMedNotes } from "./client/api";
 import { requireElement } from "./dom";
-
-
 
 export class Dashboard {
     private cat: HTMLSelectElement;
-    private addCat: HTMLButtonElement;
+    private addNewCat: HTMLButtonElement;
+    private addNewCatForm: HTMLFormElement;
+    private newCatName: HTMLInputElement;
+    private newCatId: HTMLInputElement;
+    private newCatLocation: HTMLInputElement;
+    private cancelAddNewCat: HTMLButtonElement;
     private filter: HTMLSelectElement;
     private archivedCat: HTMLUListElement;
     private prescribedMed: HTMLInputElement;
@@ -30,14 +33,40 @@ export class Dashboard {
     private newMedName: HTMLInputElement;
     private newMedDosage: HTMLInputElement;
     private newMedInstructions: HTMLInputElement;
+    private cancelAddMed: HTMLButtonElement;
     private catGeneralNotes: HTMLUListElement;
     private catMedicalNotes: HTMLUListElement;
+    private addGenNote: HTMLButtonElement;
+    private addGenNoteForm: HTMLFormElement;
+    private genNoteContent: HTMLInputElement;
+    private cancelAddGenNote: HTMLButtonElement;
+    private addMedNote: HTMLButtonElement;
+    private addMedNoteForm: HTMLFormElement;
+    private medNoteContent: HTMLInputElement;
+    private cancelAddMedNote: HTMLButtonElement;
+    private deleteGenNote: HTMLButtonElement;
+    private deleteGenNoteForm: HTMLFormElement;
+    private deleteGenNoteNumber: HTMLInputElement;
+    private cancelDeleteGenNote: HTMLButtonElement;
+    private deleteMedNote: HTMLButtonElement;
+    private deleteMedNoteForm: HTMLFormElement;
+    private deleteMedNoteNumber: HTMLInputElement;
+    private cancelDeleteMedNote: HTMLButtonElement;
+
+
+
+
 
     private fetchLike: FetchLike;
 
     public constructor(document: Document, fetchLike: FetchLike) {
         this.cat = requireElement<HTMLSelectElement>(document, "#cat");
-        this.addCat = requireElement<HTMLButtonElement>(document, "#add-cat");
+        this.addNewCat = requireElement<HTMLButtonElement>(document, "#add-cat");
+        this.addNewCatForm = requireElement<HTMLFormElement>(document, "#add-cat-form");
+        this.newCatName = requireElement<HTMLInputElement>(document, "#new-cat-name");
+        this.newCatId = requireElement<HTMLInputElement>(document, "#new-cat-id");
+        this.newCatLocation = requireElement<HTMLInputElement>(document, "#new-cat-location");
+        this.cancelAddNewCat = requireElement<HTMLButtonElement>(document, "#cancel-add-cat");
         this.filter = requireElement<HTMLSelectElement>(document, "#filter");
         this.archivedCat = requireElement<HTMLUListElement>(document, "#archived-cats");
         this.prescribedMed = requireElement<HTMLInputElement>(document, "#prescribed-med");
@@ -62,11 +91,28 @@ export class Dashboard {
         this.newMedName = requireElement<HTMLInputElement>(document, "#med-name");
         this.newMedDosage = requireElement<HTMLInputElement>(document, "#dosage");
         this.newMedInstructions = requireElement<HTMLInputElement>(document, "#instructions");
+        this.cancelAddMed = requireElement<HTMLButtonElement>(document, "#cancel-add-med")
         this.catGeneralNotes = requireElement<HTMLUListElement>(document, "#cat-general-notes");
         this.catMedicalNotes = requireElement<HTMLUListElement>(document, "#cat-medical-notes");
+        this.addGenNote = requireElement<HTMLButtonElement>(document, "#add-gen-note");
+        this.addGenNoteForm = requireElement<HTMLFormElement>(document, "#add-gen-note-form");
+        this.genNoteContent = requireElement<HTMLInputElement>(document, "#gen-note-content");
+        this.cancelAddGenNote = requireElement<HTMLButtonElement>(document, "#cancel-add-genNote");
+        this.addMedNote = requireElement<HTMLButtonElement>(document, "#add-med-note");
+        this.addMedNoteForm = requireElement<HTMLFormElement>(document, "#add-med-note-form");
+        this.medNoteContent = requireElement<HTMLInputElement>(document, "#med-note-content");
+        this.cancelAddMedNote = requireElement<HTMLButtonElement>(document, "#cancel-add-medNote");
+        this.deleteGenNote = requireElement<HTMLButtonElement>(document, "#delete-gen-note");
+        this.deleteGenNoteForm = requireElement<HTMLFormElement>(document, "#delete-gen-note-form");
+        this.deleteGenNoteNumber = requireElement<HTMLInputElement>(document, "#delete-gen-note-number");
+        this.cancelDeleteGenNote = requireElement<HTMLButtonElement>(document, "#cancel-delete-genNote");
+        this.deleteMedNote = requireElement<HTMLButtonElement>(document, "#delete-med-note");
+        this.deleteMedNoteForm = requireElement<HTMLFormElement>(document, "#delete-med-note-form");
+        this.deleteMedNoteNumber = requireElement<HTMLInputElement>(document, "#delete-med-note-number");
+        this.cancelDeleteMedNote = requireElement<HTMLButtonElement>(document, "#cancel-delete-medNote");
 
         this.fetchLike = fetchLike;
-    } 
+    }
 
     /**
      * Fills the cat picker from the service, connects the controls, and
@@ -78,14 +124,199 @@ export class Dashboard {
         const cats = await getCats(this.fetchLike);
         if (cats.ok === false) {
             this.message.textContent = cats.error;
-            return; 
+            return;
         }
         fillPicker(this.cat, cats.value);
         this.cat.addEventListener("change", async (): Promise<void> => {
             await this.showCat();
-        }); 
+        });
 
+        /** Change the cats location */
+        this.changeLocation.addEventListener("click", (): void => {
+            this.changeLocationForm.hidden = false;
+        });
+        this.changeLocationForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const newLoc = this.newLocation.value;
+            const location = await changeLoc(this.fetchLike, id, newLoc);
+            if (location.ok === false) {
+                this.message.textContent = location.error;
+                return;
+            }
+            this.catLocation.textContent = newLoc;
+            this.changeLocationForm.hidden = true;
+            this.newLocation.value = "";
+            this.message.textContent = "";
+        });
+        this.cancelLocation.addEventListener("click", (): void => {
+            this.changeLocationForm.reset();
+            this.changeLocationForm.hidden = true;
+            this.message.textContent = "";
+        });
+
+        /** Change the cats health status */
+        this.changeStatus.addEventListener("click", (): void => {
+            this.changeStatusForm.hidden = false;
+        });
+        this.changeStatusForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const newSts = this.newStatus.value;
+            const status = await changeSts(this.fetchLike, id, newSts);
+            if (status.ok === false) {
+                this.message.textContent = status.error;
+                return;
+            }
+            this.catStatus.textContent = newSts;
+            this.changeStatusForm.hidden = true;
+            this.newStatus.value = "";
+            this.message.textContent = "";
+        });
+        this.cancelStatus.addEventListener("click", (): void => {
+            this.changeStatusForm.reset();
+            this.changeStatusForm.hidden = true;
+            this.message.textContent = "";
+        });
+
+        /** Add a new med to a cat */
+        this.addMed.addEventListener("click", (): void => {
+            this.addMedForm.hidden = false;
+        });
+        this.addMedForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const medName = this.newMedName.value;
+            const dosage = Number(this.newMedDosage.value);
+            if (!Number.isInteger(dosage) || dosage <= 0) {
+                this.message.textContent = "Dosage must be a positive whole number";
+                return;
+            }
+            const instructions = this.newMedInstructions.value;
+            const newMed = await addNewMed(this.fetchLike, id, medName, dosage, instructions);
+            if (newMed.ok === false) {
+                this.message.textContent = newMed.error;
+                return;
+            }
+            await this.showCat();
+            this.addMedForm.reset();
+            this.addMedForm.hidden = true;
+            this.message.textContent = "";
+        });
+        this.cancelAddMed.addEventListener("click", (): void => {
+            this.addMedForm.reset();
+            this.addMedForm.hidden = true;
+            this.message.textContent = "";
+        });
+
+        /** Add a general note to a cat */
+        this.addGenNote.addEventListener("click", (): void => {
+            this.addGenNoteForm.hidden = false;
+        });
+        this.addGenNoteForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const content = this.genNoteContent.value;
+            const genNote = await addNewGenNote(this.fetchLike, id, content);
+            if (genNote.ok === false) {
+                this.message.textContent = genNote.error;
+                return;
+            }
+            await this.showCat();
+            this.addGenNoteForm.reset();
+            this.addGenNoteForm.hidden = true
+            this.message.textContent = "";
+        });
+        this.cancelAddGenNote.addEventListener("click", (): void => {
+            this.addGenNoteForm.reset();
+            this.addGenNoteForm.hidden = true
+            this.message.textContent = "";
+        });
+
+        /** Add a medical note to a cat */
+        this.addMedNote.addEventListener("click", (): void => {
+            this.addMedNoteForm.hidden = false;
+        });
+        this.addMedNoteForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const content = this.medNoteContent.value;
+            const medNote = await addNewMedNote(this.fetchLike, id, content);
+            if (medNote.ok === false) {
+                this.message.textContent = medNote.error;
+                return;
+            }
+            await this.showCat();
+            this.addMedNoteForm.reset();
+            this.addMedNoteForm.hidden = true
+            this.message.textContent = "";
+        });
+        this.cancelAddMedNote.addEventListener("click", (): void => {
+            this.addMedNoteForm.reset();
+            this.addMedNoteForm.hidden = true
+            this.message.textContent = "";
+        });
+
+        /** Delete a general note for a cat */
+        this.deleteGenNote.addEventListener("click", (): void => {
+            this.deleteGenNoteForm.hidden = false;
+        });
+        this.deleteGenNoteForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const noteNum = Number(this.deleteGenNoteNumber.value);
+            if (!Number.isInteger(noteNum) || noteNum < 0) {
+                this.message.textContent = "Note number to delete must be a whole number > 0";
+                return;
+            }
+            const dGenNote = await deleteExisitingGenNote(this.fetchLike, id, noteNum);
+            if (dGenNote.ok === false) {
+                this.message.textContent = dGenNote.error;
+                return;
+            }
+            await this.showCat();
+            this.deleteGenNoteForm.reset();
+            this.deleteGenNoteForm.hidden = true;
+            this.message.textContent = "";
+        });
+        this.cancelDeleteGenNote.addEventListener("click", (): void => {
+            this.deleteGenNoteForm.reset();
+            this.deleteGenNoteForm.hidden = true;
+            this.message.textContent = "";
+        });
+
+        /** Delete a medical note for a cat */
+        this.deleteMedNote.addEventListener("click", (): void => {
+            this.deleteMedNoteForm.hidden = false;
+        });
+        this.deleteMedNoteForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const id = this.cat.value;
+            const noteNum = Number(this.deleteMedNoteNumber.value);
+            if (!Number.isInteger(noteNum) || noteNum < 0) {
+                this.message.textContent = "Note number to delete must be a whole number > 0";
+                return;
+            }
+            const dMedNote = await deleteExisitingMedNote(this.fetchLike, id, noteNum);
+            if (dMedNote.ok === false) {
+                this.message.textContent = dMedNote.error;
+                return;
+            }
+            await this.showCat();
+            this.deleteMedNoteForm.reset();
+            this.deleteMedNoteForm.hidden = true;
+            this.message.textContent = "";
+        });
+        this.cancelDeleteMedNote.addEventListener("click", (): void => {
+            this.deleteMedNoteForm.reset();
+            this.deleteMedNoteForm.hidden = true;
+            this.message.textContent = "";
+        });
     }
+    /**
+     * Displays the selected cat
+     * @returns {Promise<void>} promise settles with void
+     */
     public async showCat(): Promise<void> {
         const id = this.cat.value;
         if (id === "") {
@@ -109,82 +340,45 @@ export class Dashboard {
         }
         this.catName.textContent = cat.value.name;
         this.catId.textContent = cat.value.id;
-
-        /** The cats location */
         this.catLocation.textContent = cat.value.location;
-        this.changeLocation.addEventListener("click", (): void => {
-            this.changeLocationForm.hidden = false;
-        });
-        this.changeLocationForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const newLoc = this.newLocation.value;
-            const location = await changeLoc(this.fetchLike, id, newLoc);
-            if (location.ok === false) {
-                this.message.textContent = location.error;
-                return;
-            }
-            this.catLocation.textContent = newLoc;
-            this.changeLocationForm.hidden = true;
-            this.newLocation.value = "";
-            this.message.textContent = ""; 
-        });
-        this.cancelLocation.addEventListener("click", (): void => {
-            this.changeLocationForm.reset();
-            this.changeLocationForm.hidden = true;
-            this.message.textContent = "";
-        });
-
-        /** The cats status */
         this.catStatus.textContent = cat.value.healthStatus;
-        this.changeStatus.addEventListener("click", (): void => {
-            this.changeStatusForm.hidden = false;
-        });
-        this.changeStatusForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const newSts = this.newStatus.value;
-            const status = await changeSts(this.fetchLike, id, newSts);
-            if (status.ok === false) {
-                this.message.textContent = status.error;
-                return;
-            }
-            this.catStatus.textContent = newSts;
-            this.changeStatusForm.hidden = true;
-            this.newStatus.value = "";
-            this.message.textContent = ""; 
-        });
-        this.cancelStatus.addEventListener("click", (): void => {
-            this.changeStatusForm.reset();
-            this.changeStatusForm.hidden = true;
-            this.message.textContent = "";
-        })
 
         /** The cats medications */
         this.catMedications.replaceChildren();
-        for(const med of cat.value.medications) {
+        for (const med of cat.value.medications) {
             const li = this.catMedications.ownerDocument.createElement("li");
             li.textContent = med.name + " taken " + med.dosage + " times." + " Instructions: " + med.instructions;
             this.catMedications.append(li);
         }
-        this.addMed.addEventListener("click", async (): Promise<void> => {
-            const medName = this.newMedName.value;
-            const dosage = this.newMedDosage.value;
-            const newMed = await addNewMed(this.fetchLike, id, medName,)
-        })
-        
 
+        /** The cats general notes */
         this.catGeneralNotes.replaceChildren();
-        for(const note of genNotes.value) {
+        for (const note of genNotes.value) {
             const li = this.catGeneralNotes.ownerDocument.createElement("li");
             li.textContent = note
             this.catGeneralNotes.append(li);
         }
+
+        /** The cats medical notes */
         this.catMedicalNotes.replaceChildren();
-        for(const note of medNotes.value) {
+        for (const note of medNotes.value) {
             const li = this.catMedicalNotes.ownerDocument.createElement("li");
             li.textContent = note
             this.catMedicalNotes.append(li);
         }
-        this.catDetails.hidden = false; 
+        this.catDetails.hidden = false;
+    }
+
+    public addCat(): void {
+        this.addNewCat.addEventListener("click", (): void => {
+            this.addNewCatForm.hidden = false;
+        });
+        this.addNewCatForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const name = this.newCatName.value;
+            const id = this.newCatId.value;
+            const location = this.newCatLocation.value;
+            const newCat = await 
     }
 }
 
