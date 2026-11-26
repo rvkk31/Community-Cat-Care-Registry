@@ -42,7 +42,7 @@ export class Cat {
 	 * @throws {Error} if id, name, or location is empty
 	 */
 	public constructor(id: string, name: string, location: string) {
-		if (id === "" || name === "" || location === "") {
+		if (id.trim() === "" || name.trim() === "" || location.trim() === "") {
 			throw new Error("id, name, and location cannot be empty");
 		}
 		this.id = id;
@@ -100,7 +100,7 @@ export class Cat {
 	 * @throws {Error} if newLocation is empty
 	 */
 	public changeLocation(newLocation: string): void {
-		if (newLocation === "") {
+		if (newLocation.trim() === "") {
 			throw new Error("Location cannot be empty");
 		}
 		this.location = newLocation;

@@ -20,7 +20,8 @@ export class Med {
 	 * @throws {Error} if name or instructions is empty, or dosage is <= 0
 	 */
 	public constructor(name: string, dosage: number, instructions: string) {
-		if (name === "" || instructions === "" || dosage <= 0) {
+		if (name.trim() === "" || instructions.trim() === "" || typeof dosage !== "number" ||
+        !Number.isFinite(dosage) || dosage <= 0 || !Number.isInteger(dosage)) {
 			throw new Error("Medication dosage must be > 0 times per day, and name/instructions cannot be empty");
 		}
 		this.name = name;

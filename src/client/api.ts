@@ -302,7 +302,7 @@ async function getJson(fetchLike: FetchLike, url: string): Promise<Result<unknow
 		}
 		return { ok: true, value: body };
 	} catch (error) {
-		return { ok: false, error: "could not reach the tide service: " + String(error) };
+		return { ok: false, error: "could not reach the registry: " + String(error) };
 	}
 }
 
@@ -327,6 +327,7 @@ export async function getCats(fetchLike: FetchLike): Promise<Result<CatSummary[]
  * GET /cats/:id: a cat in the registry
  *
  * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} id the cats id
  * @returns {Promise<Result<CatDetails, string>>} the cat; otherwise getJson's error, or a
  *   shape error if the body is malformed
  */
@@ -342,6 +343,7 @@ export async function getACat(fetchLike: FetchLike, id: string): Promise<Result<
  * GET cats/:id/general-notes: a cats general notes
  *
  * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} id the cats id
  * @returns {Promise<Result<string[], string>>} the cat's general notes; otherwise getJson's error, or a
  *   shape error if the body is malformed
  */
@@ -358,6 +360,7 @@ export async function getGenNotes(fetchLike: FetchLike, id: string): Promise<Res
  * GET cats/:id/medical-notes: a cats medical notes
  *
  * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} id the cats id
  * @returns {Promise<Result<string[], string>>} the cat's medical notes; otherwise getJson's error, or a
  *   shape error if the body is malformed
  */
@@ -368,4 +371,76 @@ export async function getMedNotes(fetchLike: FetchLike, id: string): Promise<Res
     }
 
     return toNotes(notes.value);
+}
+
+/**
+ * PUT /cats/:id/location: updates a cat's location.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} id the cat's ID
+ * @param {string} newLocation the new location
+ * @returns {Promise<Result<void, string>>} success or an error message
+ */
+export async function changeLoc(fetchLike: FetchLike, id: string, newLocation: string): Promise<Result<void, string>> {
+    try {
+        const response = await fetchLike(
+            "cats/" + encodeURIComponent(id) + "/location",
+            {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newLocation)
+            }
+        );
+
+        if (response.ok === false) {
+            const body = await bodyOf(response);
+            return {
+                ok: false,
+                error: failureMessage(response.status, body)
+            };
+        }
+
+        return { ok: true, value: undefined };
+    } catch (error) {
+        return {
+            ok: false,
+            error: "could not reach the registry: " + String(error)
+        };
+    }
+}
+
+/**
+ * PUT /cats/:id/location: updates a cat's status.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} id the cat's ID
+ * @param {string} newStatus the new location
+ * @returns {Promise<Result<void, string>>} success or an error message
+ */
+export async function changeSts(fetchLike: FetchLike, id: string, newStatus: string): Promise<Result<void, string>> {
+    try {
+        const response = await fetchLike(
+            "cats/" + encodeURIComponent(id) + "/status",
+            {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newStatus)
+            }
+        );
+
+        if (response.ok === false) {
+            const body = await bodyOf(response);
+            return {
+                ok: false,
+                error: failureMessage(response.status, body)
+            };
+        }
+
+        return { ok: true, value: undefined };
+    } catch (error) {
+        return {
+            ok: false,
+            error: "could not reach the registry: " + String(error)
+        };
+    }
 }

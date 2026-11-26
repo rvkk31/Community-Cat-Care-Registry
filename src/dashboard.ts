@@ -1,4 +1,4 @@
-import { type CatSummary, type FetchLike, getACat, getCats, getGenNotes, getMedNotes } from "./client/api";
+import { type CatSummary, changeLoc, changeSts, type FetchLike, getACat, getCats, getGenNotes, getMedNotes } from "./client/api";
 import { requireElement } from "./dom";
 
 
@@ -15,8 +15,21 @@ export class Dashboard {
     private catName: HTMLSpanElement;
     private catId: HTMLSpanElement;
     private catLocation: HTMLSpanElement;
+    private changeLocation: HTMLButtonElement;
+    private changeLocationForm: HTMLFormElement;
+    private newLocation: HTMLInputElement;
+    private cancelLocation: HTMLButtonElement;
     private catStatus: HTMLSpanElement;
+    private changeStatus: HTMLButtonElement;
+    private changeStatusForm: HTMLFormElement;
+    private newStatus: HTMLInputElement;
+    private cancelStatus: HTMLButtonElement;
     private catMedications: HTMLUListElement;
+    private addMed: HTMLButtonElement;
+    private addMedForm: HTMLFormElement;
+    private newMedName: HTMLInputElement;
+    private newMedDosage: HTMLInputElement;
+    private newMedInstructions: HTMLInputElement;
     private catGeneralNotes: HTMLUListElement;
     private catMedicalNotes: HTMLUListElement;
 
@@ -34,8 +47,21 @@ export class Dashboard {
         this.catName = requireElement<HTMLSpanElement>(document, "#cat-name");
         this.catId = requireElement<HTMLSpanElement>(document, "#cat-id");
         this.catLocation = requireElement<HTMLSpanElement>(document, "#cat-location");
+        this.changeLocation = requireElement<HTMLButtonElement>(document, "#change-location");
+        this.changeLocationForm = requireElement<HTMLFormElement>(document, "#change-location-form");
+        this.newLocation = requireElement<HTMLInputElement>(document, "#new-location");
+        this.cancelLocation = requireElement<HTMLButtonElement>(document, "#cancel-location");
         this.catStatus = requireElement<HTMLSpanElement>(document, "#cat-status");
+        this.changeStatus = requireElement<HTMLButtonElement>(document, "#change-status");
+        this.changeStatusForm = requireElement<HTMLFormElement>(document, "#change-status-form");
+        this.newStatus = requireElement<HTMLInputElement>(document, "#new-status");
+        this.cancelStatus = requireElement<HTMLButtonElement>(document, "#cancel-status");
         this.catMedications = requireElement<HTMLUListElement>(document, "#cat-medications");
+        this.addMed = requireElement<HTMLButtonElement>(document, "#add-med");
+        this.addMedForm = requireElement<HTMLFormElement>(document, "#add-new-med");
+        this.newMedName = requireElement<HTMLInputElement>(document, "#med-name");
+        this.newMedDosage = requireElement<HTMLInputElement>(document, "#dosage");
+        this.newMedInstructions = requireElement<HTMLInputElement>(document, "#instructions");
         this.catGeneralNotes = requireElement<HTMLUListElement>(document, "#cat-general-notes");
         this.catMedicalNotes = requireElement<HTMLUListElement>(document, "#cat-medical-notes");
 
@@ -83,21 +109,76 @@ export class Dashboard {
         }
         this.catName.textContent = cat.value.name;
         this.catId.textContent = cat.value.id;
+
+        /** The cats location */
         this.catLocation.textContent = cat.value.location;
+        this.changeLocation.addEventListener("click", (): void => {
+            this.changeLocationForm.hidden = false;
+        });
+        this.changeLocationForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const newLoc = this.newLocation.value;
+            const location = await changeLoc(this.fetchLike, id, newLoc);
+            if (location.ok === false) {
+                this.message.textContent = location.error;
+                return;
+            }
+            this.catLocation.textContent = newLoc;
+            this.changeLocationForm.hidden = true;
+            this.newLocation.value = "";
+            this.message.textContent = ""; 
+        });
+        this.cancelLocation.addEventListener("click", (): void => {
+            this.changeLocationForm.reset();
+            this.changeLocationForm.hidden = true;
+            this.message.textContent = "";
+        });
+
+        /** The cats status */
         this.catStatus.textContent = cat.value.healthStatus;
+        this.changeStatus.addEventListener("click", (): void => {
+            this.changeStatusForm.hidden = false;
+        });
+        this.changeStatusForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const newSts = this.newStatus.value;
+            const status = await changeSts(this.fetchLike, id, newSts);
+            if (status.ok === false) {
+                this.message.textContent = status.error;
+                return;
+            }
+            this.catStatus.textContent = newSts;
+            this.changeStatusForm.hidden = true;
+            this.newStatus.value = "";
+            this.message.textContent = ""; 
+        });
+        this.cancelStatus.addEventListener("click", (): void => {
+            this.changeStatusForm.reset();
+            this.changeStatusForm.hidden = true;
+            this.message.textContent = "";
+        })
+
+        /** The cats medications */
         this.catMedications.replaceChildren();
-        this.catGeneralNotes.replaceChildren();
-        this.catMedicalNotes.replaceChildren();
         for(const med of cat.value.medications) {
             const li = this.catMedications.ownerDocument.createElement("li");
             li.textContent = med.name + " taken " + med.dosage + " times." + " Instructions: " + med.instructions;
             this.catMedications.append(li);
         }
+        this.addMed.addEventListener("click", async (): Promise<void> => {
+            const medName = this.newMedName.value;
+            const dosage = this.newMedDosage.value;
+            const newMed = await addNewMed(this.fetchLike, id, medName,)
+        })
+        
+
+        this.catGeneralNotes.replaceChildren();
         for(const note of genNotes.value) {
             const li = this.catGeneralNotes.ownerDocument.createElement("li");
             li.textContent = note
             this.catGeneralNotes.append(li);
         }
+        this.catMedicalNotes.replaceChildren();
         for(const note of medNotes.value) {
             const li = this.catMedicalNotes.ownerDocument.createElement("li");
             li.textContent = note
