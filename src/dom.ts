@@ -1,6 +1,6 @@
 /**
  * Find an element the page must have.
- * `document.querySelector` returns null for a missing element. 
+ * `document.querySelector` returns null for a missing element.
  *
  *   const picker = requireElement<HTMLSelectElement>(document, "#station");
  *

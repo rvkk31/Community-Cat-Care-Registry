@@ -1,0 +1,31 @@
+{
+  "activeCats": [
+    {
+      "id": "Cat-001",
+      "name": "Ash",
+      "location": "Void deck",
+      "healthStatus": "monitor",
+      "meds": [
+        {
+          "name": "Antibiotic",
+          "dosage": 3,
+          "instructions": "take with food"
+        }
+      ],
+      "genNotes": [
+        "1. He ate well yesterday"
+      ],
+      "medNotes": []
+    },
+    {
+      "id": "Cat-002",
+      "name": "Oyen",
+      "location": "House",
+      "healthStatus": "healthy",
+      "meds": [],
+      "genNotes": [],
+      "medNotes": []
+    }
+  ],
+  "archivedCats": []
+}

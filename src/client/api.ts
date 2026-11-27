@@ -1,43 +1,35 @@
 import type { Result } from "@ubccpsc/210-toolkit/core";
 import { Status } from "../cat";
-import { Med } from "../Med";
-import { isStatus } from "../validate";
-
 
 /** The shape of `fetch`: the browser's own function has this type. */
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 /** One entry of GET /cats */
 export type CatSummary = {
-    id: string;
-    name: string;
-    location: string;
+	id: string;
+	name: string;
+	location: string;
 };
 
 /** The body of GET /cats/:id */
 export type CatDetails = {
-    id: string;
-    name: string;
-    location: string;
-    healthStatus: Status;
-    medications: MedData[];
+	id: string;
+	name: string;
+	location: string;
+	healthStatus: Status;
+	medications: MedData[];
 };
 
 export type MedData = {
-    name: string;
-    dosage: number;
-    instructions: string;
+	name: string;
+	dosage: number;
+	instructions: string;
 };
 
-/**
- * GETs a relative URL. A network failure, such as the service not running, is an error, not an
- * exception.
- *
- * @param {FetchLike} fetchLike the function to send the request with
- * @param {string} url a relative URL, such as "stations/tofino"
- * @returns {Promise<Result<unknown, string>>} the parsed body; or the server's error message for a
- *   failure status, or "could not reach the tide service: <reason>"; never rejects
- */
+export type ArchivedCat = {
+	cat: CatSummary;
+	reason: string;
+};
 
 // --- shape checking ----------------------------------------------------------
 // A JSON body is `unknown` until it is checked. These helpers check it.
@@ -50,10 +42,10 @@ export type MedData = {
  *   is null, an array, or not an object
  */
 function fieldsOf(value: unknown): Record<string, unknown> | undefined {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        return undefined;
-    }
-    return Object.fromEntries(Object.entries(value));
+	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+		return undefined;
+	}
+	return Object.fromEntries(Object.entries(value));
 }
 
 /**
@@ -65,18 +57,18 @@ function fieldsOf(value: unknown): Record<string, unknown> | undefined {
  *   bad element's error
  */
 function toList<T>(value: unknown, toItem: (item: unknown) => Result<T, string>): Result<T[], string> {
-    if (Array.isArray(value) === false) {
-        return { ok: false, error: "expected a list" };
-    }
-    const items: T[] = [];
-    for (const element of value as unknown[]) {
-        const item = toItem(element);
-        if (item.ok === false) {
-            return item;
-        }
-        items.push(item.value);
-    }
-    return { ok: true, value: items };
+	if (Array.isArray(value) === false) {
+		return { ok: false, error: "expected a list" };
+	}
+	const items: T[] = [];
+	for (const element of value as unknown[]) {
+		const item = toItem(element);
+		if (item.ok === false) {
+			return item;
+		}
+		items.push(item.value);
+	}
+	return { ok: true, value: items };
 }
 
 /**
@@ -87,23 +79,23 @@ function toList<T>(value: unknown, toItem: (item: unknown) => Result<T, string>)
  *   first bad field's error
  */
 function toCatSummary(value: unknown): Result<CatSummary, string> {
-    const fields = fieldsOf(value);
-    if (fields === undefined) {
-        return { ok: false, error: "expected a cat object" };
-    }
-    const id = stringField(fields, "id");
-    const name = stringField(fields, "name");
-    const location = stringField(fields, "location");
-    if (id.ok === false) {
-        return id;
-    }
-    if (name.ok === false) {
-        return name;
-    }
-    if (location.ok === false) {
-        return location;
-    }
-    return { ok: true, value: { id: id.value, name: name.value, location: location.value } };
+	const fields = fieldsOf(value);
+	if (fields === undefined) {
+		return { ok: false, error: "expected a cat object" };
+	}
+	const id = stringField(fields, "id");
+	const name = stringField(fields, "name");
+	const location = stringField(fields, "location");
+	if (id.ok === false) {
+		return id;
+	}
+	if (name.ok === false) {
+		return name;
+	}
+	if (location.ok === false) {
+		return location;
+	}
+	return { ok: true, value: { id: id.value, name: name.value, location: location.value } };
 }
 
 /**
@@ -114,17 +106,17 @@ function toCatSummary(value: unknown): Result<CatSummary, string> {
  *   first bad rows error
  */
 export function toNotes(value: unknown): Result<string[], string> {
-    if (Array.isArray(value) === false) {
-        return { ok: false, error: "expected a list" };
-    }
+	if (Array.isArray(value) === false) {
+		return { ok: false, error: "expected a list" };
+	}
 
-    for (const note of value) {
-        if (typeof note !== "string" || !/^\d+\. /.test(note)) {
-            return { ok: false, error: "expected a numbered note" };
-        }
-    }
+	for (const note of value) {
+		if (typeof note !== "string" || !/^\d+\. /.test(note)) {
+			return { ok: false, error: "expected a numbered note" };
+		}
+	}
 
-    return { ok: true, value: value };
+	return { ok: true, value: value };
 }
 
 /**
@@ -135,44 +127,44 @@ export function toNotes(value: unknown): Result<string[], string> {
  *   the value is not a valid cat object or contains invalid fields
  */
 export function toCat(value: unknown): Result<CatDetails, string> {
-    const fields = fieldsOf(value);
+	const fields = fieldsOf(value);
 
-    if (fields === undefined) {
-        return { ok: false, error: "expected a cat object" };
-    }
+	if (fields === undefined) {
+		return { ok: false, error: "expected a cat object" };
+	}
 
-    const id = stringField(fields, "id");
-    const name = stringField(fields, "name");
-    const location = stringField(fields, "location");
-    const healthStatus = validStatus(fields, "healthstatus");
-    const medications = isMedArray(fields, "medication");
+	const id = stringField(fields, "id");
+	const name = stringField(fields, "name");
+	const location = stringField(fields, "location");
+	const healthStatus = validStatus(fields, "healthstatus");
+	const medications = isMedArray(fields, "medication");
 
-    if (id.ok === false) {
-        return id;
-    }
-    if (name.ok === false) {
-        return name;
-    }
-    if (location.ok === false) {
-        return location;
-    }
-    if (healthStatus.ok === false) {
-        return healthStatus;
-    }
-    if (medications.ok === false) {
-        return medications;
-    }
+	if (id.ok === false) {
+		return id;
+	}
+	if (name.ok === false) {
+		return name;
+	}
+	if (location.ok === false) {
+		return location;
+	}
+	if (healthStatus.ok === false) {
+		return healthStatus;
+	}
+	if (medications.ok === false) {
+		return medications;
+	}
 
-    return {
-        ok: true,
-        value: {
-            id: id.value,
-            name: name.value,
-            location: location.value,
-            healthStatus: healthStatus.value,
-            medications: medications.value
-        }
-    };
+	return {
+		ok: true,
+		value: {
+			id: id.value,
+			name: name.value,
+			location: location.value,
+			healthStatus: healthStatus.value,
+			medications: medications.value,
+		},
+	};
 }
 
 /**
@@ -183,11 +175,11 @@ export function toCat(value: unknown): Result<CatDetails, string> {
  * @returns {Result<string, string>} the string, or "expected a string for <name>"
  */
 function stringField(fields: Record<string, unknown>, name: string): Result<string, string> {
-    const value = fields[name];
-    if (typeof value !== "string" && value !== "") {
-        return { ok: false, error: "expected a string for " + name };
-    }
-    return { ok: true, value: value };
+	const value = fields[name];
+	if (typeof value !== "string" || value.trim() === "") {
+		return { ok: false, error: "expected a string for " + name };
+	}
+	return { ok: true, value: value };
 }
 
 /**
@@ -199,11 +191,11 @@ function stringField(fields: Record<string, unknown>, name: string): Result<stri
  *   if the field is not "healthy", "monitor", or "needs-vet"
  */
 function validStatus(fields: Record<string, unknown>, name: string): Result<Status, string> {
-    const value = fields[name];
-    if (value !== "healthy" && value !== "monitor" && value !== "needs-vet") {
-        return { ok: false, error: "expected a status for " + name };
-    }
-    return { ok: true, value: value };
+	const value = fields[name];
+	if (value !== "healthy" && value !== "monitor" && value !== "needs-vet") {
+		return { ok: false, error: "expected a status for " + name };
+	}
+	return { ok: true, value: value };
 }
 
 /**
@@ -215,42 +207,76 @@ function validStatus(fields: Record<string, unknown>, name: string): Result<Stat
  *   if the field is not an array or contains an invalid medication
  */
 function isMedArray(fields: Record<string, unknown>, name: string): Result<MedData[], string> {
-    const value = fields[name];
+	const value = fields[name];
 
-    if (!Array.isArray(value)) {
-        return { ok: false, error: "expected a list for " + name };
-    }
+	if (!Array.isArray(value)) {
+		return { ok: false, error: "expected a list for " + name };
+	}
 
-    const meds: MedData[] = [];
+	const meds: MedData[] = [];
 
-    for (const med of value) {
-        const medFields = fieldsOf(med);
+	for (const med of value) {
+		const medFields = fieldsOf(med);
 
-        if (medFields === undefined) {
-            return { ok: false, error: "expected a medication object" };
-        }
+		if (medFields === undefined) {
+			return { ok: false, error: "expected a medication object" };
+		}
 
-        const medName = stringField(medFields, "name");
-        const instructions = stringField(medFields, "instructions");
-        const dosage = medFields.dosage;
+		const medName = stringField(medFields, "name");
+		const instructions = stringField(medFields, "instructions");
+		const dosage = medFields.dosage;
 
-        if (medName.ok === false) {
-            return medName;
-        }
-        if (instructions.ok === false) {
-            return instructions;
-        }
-        if (typeof dosage !== "number" || !Number.isFinite(dosage) || dosage <= 0) {
-            return { ok: false, error: "expected a positive dosage" };
-        }
+		if (medName.ok === false) {
+			return medName;
+		}
+		if (instructions.ok === false) {
+			return instructions;
+		}
+		if (typeof dosage !== "number" || !Number.isInteger(dosage) || dosage <= 0) {
+			return { ok: false, error: "expected a positive dosage" };
+		}
 
-        meds.push({
-            name: medName.value,
-            dosage: dosage,
-            instructions: instructions.value
-        });
-    }
-    return { ok: true, value: meds };
+		meds.push({
+			name: medName.value,
+			dosage: dosage,
+			instructions: instructions.value,
+		});
+	}
+	return { ok: true, value: meds };
+}
+
+/**
+ * Checks that a value is a valid archived cat object.
+ *
+ * @param {unknown} value one entry of the GET /cats/archived body
+ * @returns {Result<ArchivedCat, string>} the archived cat and reason,
+ *   or an error if the object contains invalid fields
+ */
+function toArchivedCat(value: unknown): Result<ArchivedCat, string> {
+	const fields = fieldsOf(value);
+
+	if (fields === undefined) {
+		return { ok: false, error: "expected an archived cat object" };
+	}
+
+	const cat = toCatSummary(fields.cat);
+	const reason = stringField(fields, "reason");
+
+	if (cat.ok === false) {
+		return cat;
+	}
+
+	if (reason.ok === false) {
+		return reason;
+	}
+
+	return {
+		ok: true,
+		value: {
+			cat: cat.value,
+			reason: reason.value,
+		},
+	};
 }
 
 // --- talking to the service --------------------------------------------------
@@ -262,11 +288,11 @@ function isMedArray(fields: Record<string, unknown>, name: string): Result<MedDa
  * @returns {Promise<unknown>} the parsed body, or undefined if it is not JSON; never rejects
  */
 async function bodyOf(response: Response): Promise<unknown> {
-    try {
-        return await response.json();
-    } catch {
-        return undefined;
-    }
+	try {
+		return await response.json();
+	} catch {
+		return undefined;
+	}
 }
 
 /**
@@ -277,11 +303,11 @@ async function bodyOf(response: Response): Promise<unknown> {
  * @returns {string} the body's `error` string, or "the tide service answered with status <status>"
  */
 function failureMessage(status: number, body: unknown): string {
-    const fields = fieldsOf(body);
-    if (fields !== undefined && typeof fields.error === "string") {
-        return fields.error;
-    }
-    return "the tide service answered with status " + status;
+	const fields = fieldsOf(body);
+	if (fields !== undefined && typeof fields.error === "string") {
+		return fields.error;
+	}
+	return "the tide service answered with status " + status;
 }
 
 /**
@@ -294,16 +320,16 @@ function failureMessage(status: number, body: unknown): string {
  *  failure status, or "could not reach the registry: <reason>"; never rejects
  */
 async function getJson(fetchLike: FetchLike, url: string): Promise<Result<unknown, string>> {
-    try {
-        const response = await fetchLike(url);
-        const body = await bodyOf(response);
-        if (response.ok === false) {
-            return { ok: false, error: failureMessage(response.status, body) };
-        }
-        return { ok: true, value: body };
-    } catch (error) {
-        return { ok: false, error: "could not reach the registry: " + String(error) };
-    }
+	try {
+		const response = await fetchLike(url);
+		const body = await bodyOf(response);
+		if (response.ok === false) {
+			return { ok: false, error: failureMessage(response.status, body) };
+		}
+		return { ok: true, value: body };
+	} catch (error) {
+		return { ok: false, error: "could not reach the registry: " + String(error) };
+	}
 }
 
 // -------------- The endpoints ------------------------------------------------------------------------
@@ -316,11 +342,11 @@ async function getJson(fetchLike: FetchLike, url: string): Promise<Result<unknow
  *   shape error if the body is malformed
  */
 export async function getCats(fetchLike: FetchLike): Promise<Result<CatSummary[], string>> {
-    const body = await getJson(fetchLike, "cats");
-    if (body.ok === false) {
-        return body;
-    }
-    return toList(body.value, toCatSummary);
+	const body = await getJson(fetchLike, "cats");
+	if (body.ok === false) {
+		return body;
+	}
+	return toList(body.value, toCatSummary);
 }
 
 /**
@@ -332,11 +358,11 @@ export async function getCats(fetchLike: FetchLike): Promise<Result<CatSummary[]
  *   shape error if the body is malformed
  */
 export async function getACat(fetchLike: FetchLike, id: string): Promise<Result<CatDetails, string>> {
-    const body = await getJson(fetchLike, "cats/" + encodeURIComponent(id));
-    if (body.ok === false) {
-        return body;
-    }
-    return toCat(body.value);
+	const body = await getJson(fetchLike, "cats/" + encodeURIComponent(id));
+	if (body.ok === false) {
+		return body;
+	}
+	return toCat(body.value);
 }
 
 /**
@@ -348,32 +374,34 @@ export async function getACat(fetchLike: FetchLike, id: string): Promise<Result<
  * @param {string} location the cat's location
  * @returns {Promise<Result<void, string>>} success or an error message
  */
-export async function addACat(fetchLike: FetchLike, id: string, name: string, location: string): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats",
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: id, name: name, location: location })
-            }
-        );
+export async function addACat(
+	fetchLike: FetchLike,
+	id: string,
+	name: string,
+	location: string,
+): Promise<Result<void, string>> {
+	try {
+		const response = await fetchLike("cats", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ id: id, name: name, location: location }),
+		});
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    } 
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -385,12 +413,12 @@ export async function addACat(fetchLike: FetchLike, id: string, name: string, lo
  *   shape error if the body is malformed
  */
 export async function getGenNotes(fetchLike: FetchLike, id: string): Promise<Result<string[], string>> {
-    const notes = await getJson(fetchLike, "cats/" + encodeURIComponent(id) + "/general-notes");
-    if (notes.ok === false) {
-        return notes
-    }
+	const notes = await getJson(fetchLike, "cats/" + encodeURIComponent(id) + "/general-notes");
+	if (notes.ok === false) {
+		return notes;
+	}
 
-    return toNotes(notes.value);
+	return toNotes(notes.value);
 }
 
 /**
@@ -402,12 +430,12 @@ export async function getGenNotes(fetchLike: FetchLike, id: string): Promise<Res
  *   shape error if the body is malformed
  */
 export async function getMedNotes(fetchLike: FetchLike, id: string): Promise<Result<string[], string>> {
-    const notes = await getJson(fetchLike, "cats/" + encodeURIComponent(id) + "/medical-notes");
-    if (notes.ok === false) {
-        return notes
-    }
+	const notes = await getJson(fetchLike, "cats/" + encodeURIComponent(id) + "/medical-notes");
+	if (notes.ok === false) {
+		return notes;
+	}
 
-    return toNotes(notes.value);
+	return toNotes(notes.value);
 }
 
 /**
@@ -419,31 +447,28 @@ export async function getMedNotes(fetchLike: FetchLike, id: string): Promise<Res
  * @returns {Promise<Result<void, string>>} success or an error message
  */
 export async function changeLoc(fetchLike: FetchLike, id: string, newLocation: string): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/location",
-            {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newLocation)
-            }
-        );
+	try {
+		const response = await fetchLike("cats/" + encodeURIComponent(id) + "/location", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(newLocation),
+		});
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -455,31 +480,28 @@ export async function changeLoc(fetchLike: FetchLike, id: string, newLocation: s
  * @returns {Promise<Result<void, string>>} success or an error message
  */
 export async function changeSts(fetchLike: FetchLike, id: string, newStatus: string): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/status",
-            {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newStatus)
-            }
-        );
+	try {
+		const response = await fetchLike("cats/" + encodeURIComponent(id) + "/status", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(newStatus),
+		});
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -493,36 +515,34 @@ export async function changeSts(fetchLike: FetchLike, id: string, newStatus: str
  * @returns {Promise<Result<void, string>>} success or an error message
  */
 export async function addNewMed(
-    fetchLike: FetchLike,
-    id: string,
-    name: string,
-    dosage: number,
-    instructions: string): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/med",
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name, dosage: dosage, instructions: instructions })
-            }
-        );
+	fetchLike: FetchLike,
+	id: string,
+	name: string,
+	dosage: number,
+	instructions: string,
+): Promise<Result<void, string>> {
+	try {
+		const response = await fetchLike("cats/" + encodeURIComponent(id) + "/med", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ name: name, dosage: dosage, instructions: instructions }),
+		});
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -534,31 +554,28 @@ export async function addNewMed(
  * @returns {Promise<Result<void, string>>} success or an error message
  */
 export async function addNewGenNote(fetchLike: FetchLike, id: string, note: string): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/general-notes",
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(note)
-            }
-        );
+	try {
+		const response = await fetchLike("cats/" + encodeURIComponent(id) + "/general-notes", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(note),
+		});
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -570,31 +587,28 @@ export async function addNewGenNote(fetchLike: FetchLike, id: string, note: stri
  * @returns {Promise<Result<void, string>>} success or an error message
  */
 export async function addNewMedNote(fetchLike: FetchLike, id: string, note: string): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/medical-notes",
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(note)
-            }
-        );
+	try {
+		const response = await fetchLike("cats/" + encodeURIComponent(id) + "/medical-notes", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(note),
+		});
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -605,32 +619,34 @@ export async function addNewMedNote(fetchLike: FetchLike, id: string, note: stri
  * @param {number} noteNum the general note number to remove
  * @returns {Promise<Result<void, string>>} success or an error message
  */
-export async function deleteExisitingGenNote(fetchLike: FetchLike, id: string, noteNum: number): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/general-notes" + encodeURIComponent(noteNum),
-            {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(noteNum)
-            }
-        );
+export async function deleteExisitingGenNote(
+	fetchLike: FetchLike,
+	id: string,
+	noteNum: number,
+): Promise<Result<void, string>> {
+	try {
+		const response = await fetchLike(
+			"cats/" + encodeURIComponent(id) + "/general-notes/" + encodeURIComponent(noteNum),
+			{
+				method: "DELETE",
+			},
+		);
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
 }
 
 /**
@@ -641,30 +657,118 @@ export async function deleteExisitingGenNote(fetchLike: FetchLike, id: string, n
  * @param {number} noteNum the medical note number to remove
  * @returns {Promise<Result<void, string>>} success or an error message
  */
-export async function deleteExisitingMedNote(fetchLike: FetchLike, id: string, noteNum: number): Promise<Result<void, string>> {
-    try {
-        const response = await fetchLike(
-            "cats/" + encodeURIComponent(id) + "/medical-notes" + encodeURIComponent(noteNum),
-            {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(noteNum)
-            }
-        );
+export async function deleteExisitingMedNote(
+	fetchLike: FetchLike,
+	id: string,
+	noteNum: number,
+): Promise<Result<void, string>> {
+	try {
+		const response = await fetchLike(
+			"cats/" + encodeURIComponent(id) + "/medical-notes/" + encodeURIComponent(noteNum),
+			{
+				method: "DELETE",
+			},
+		);
 
-        if (response.ok === false) {
-            const body = await bodyOf(response);
-            return {
-                ok: false,
-                error: failureMessage(response.status, body)
-            };
-        }
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
 
-        return { ok: true, value: undefined };
-    } catch (error) {
-        return {
-            ok: false,
-            error: "could not reach the registry: " + String(error)
-        };
-    }
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
+}
+
+/**
+ * GET /cats/attention: retrieves cats needing attention at a given location.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} location the location to filter cats by
+ * @returns {Promise<Result<CatSummary[], string>>} the matching cats, or an error
+ *   if the request fails or the response body is malformed
+ */
+export async function getAttentionCats(fetchLike: FetchLike, location: string): Promise<Result<CatSummary[], string>> {
+	const body = await getJson(fetchLike, "cats/attention?location=" + encodeURIComponent(location));
+
+	if (body.ok === false) {
+		return body;
+	}
+
+	return toList(body.value, toCatSummary);
+}
+
+/**
+ * GET /meds/:med/cats: retrieves cats prescribed a specific medication.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} medName the medication name to filter cats by
+ * @returns {Promise<Result<CatSummary[], string>>} the matching cats, or an error
+ *   if the request fails or the response body is malformed
+ */
+export async function getCatsByMed(fetchLike: FetchLike, medName: string): Promise<Result<CatSummary[], string>> {
+	const body = await getJson(fetchLike, "meds/" + encodeURIComponent(medName) + "/cats");
+
+	if (body.ok === false) {
+		return body;
+	}
+
+	return toList(body.value, toCatSummary);
+}
+
+/**
+ * POST /cats/:id/archive: archives a cat with a reason.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} id the cat's ID
+ * @param {string} reason the reason for archiving the cat
+ * @returns {Promise<Result<void, string>>} success or an error message
+ */
+export async function archiveCatById(fetchLike: FetchLike, id: string, reason: string): Promise<Result<void, string>> {
+	try {
+		const response = await fetchLike("cats/" + encodeURIComponent(id) + "/archive", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(reason),
+		});
+
+		if (response.ok === false) {
+			const body = await bodyOf(response);
+			return {
+				ok: false,
+				error: failureMessage(response.status, body),
+			};
+		}
+
+		return { ok: true, value: undefined };
+	} catch (error) {
+		return {
+			ok: false,
+			error: "could not reach the registry: " + String(error),
+		};
+	}
+}
+
+/**
+ * GET /cats/archived: retrieves all archived cats and their archive reasons.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @returns {Promise<Result<ArchivedCat[], string>>} the archived cats,
+ *   or an error if the request fails or the response body is malformed
+ */
+export async function getArchivedCats(fetchLike: FetchLike): Promise<Result<ArchivedCat[], string>> {
+	const body = await getJson(fetchLike, "cats/archived");
+
+	if (body.ok === false) {
+		return body;
+	}
+
+	return toList(body.value, toArchivedCat);
 }
