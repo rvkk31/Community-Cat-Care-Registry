@@ -1,3 +1,4 @@
+import { ArchiveCatPanel } from "./ArchiveCatPanel";
 import {
 	type ArchivedCat,
 	addACat,
@@ -20,22 +21,14 @@ import {
 	getMedNotes,
 } from "./client/api";
 import { requireElement } from "./dom";
-import { MedicationPanel } from "./MedicationPanel";
+import { FilterPanel } from "./FilterPanel";
 import { GeneralNotesPanel } from "./GeneralNotesPanel";
+import { MedicalNotesPanel } from "./MedicalNotesPanel";
+import { MedicationPanel } from "./MedicationPanel";
+import { NewCatPanel } from "./NewCatPanel";
 export class Dashboard {
 	private cat: HTMLSelectElement;
-	private addNewCat: HTMLButtonElement;
-	private addNewCatForm: HTMLFormElement;
-	private newCatName: HTMLInputElement;
-	private newCatId: HTMLInputElement;
-	private newCatLocation: HTMLInputElement;
-	private cancelAddNewCat: HTMLButtonElement;
-	private filter: HTMLSelectElement;
-	private filterLocation: HTMLInputElement;
-	private filterLocationForm: HTMLFormElement;
-	private prescribedMed: HTMLInputElement;
-	private filterByMedForm: HTMLFormElement;
-	private applyFilter: HTMLButtonElement;
+
 	private archivedCat: HTMLUListElement;
 	private message: HTMLElement;
 	private catDetails: HTMLElement;
@@ -51,32 +44,19 @@ export class Dashboard {
 	private changeStatusForm: HTMLFormElement;
 	private newStatus: HTMLInputElement;
 	private cancelStatus: HTMLButtonElement;
-	
-    private medicationPanel: MedicationPanel;
-    private generalNotesPanel: GeneralNotesPanel;
-	
-	private archiveCatButton: HTMLButtonElement;
-	private archiveCatForm: HTMLFormElement;
-	private archiveReason: HTMLInputElement;
-	private cancelArchive: HTMLButtonElement;
+
+	private medicationPanel: MedicationPanel;
+	private generalNotesPanel: GeneralNotesPanel;
+	private medicalNotesPanel: MedicalNotesPanel;
+	private newCatPanel: NewCatPanel;
+	private archiveCatPanel: ArchiveCatPanel;
+	private filterPanel: FilterPanel;
 
 	private fetchLike: FetchLike;
 
 	public constructor(document: Document, fetchLike: FetchLike) {
 		this.cat = requireElement<HTMLSelectElement>(document, "#cat");
-		this.addNewCat = requireElement<HTMLButtonElement>(document, "#add-cat");
-		this.addNewCatForm = requireElement<HTMLFormElement>(document, "#add-cat-form");
-		this.newCatName = requireElement<HTMLInputElement>(document, "#new-cat-name");
-		this.newCatId = requireElement<HTMLInputElement>(document, "#new-cat-id");
-		this.newCatLocation = requireElement<HTMLInputElement>(document, "#new-cat-location");
-		this.cancelAddNewCat = requireElement<HTMLButtonElement>(document, "#cancel-add-cat");
-		this.filter = requireElement<HTMLSelectElement>(document, "#filter");
 		this.archivedCat = requireElement<HTMLUListElement>(document, "#archived-cats");
-		this.filterLocationForm = requireElement<HTMLFormElement>(document, "#location-filter");
-		this.prescribedMed = requireElement<HTMLInputElement>(document, "#filter-by-med");
-		this.filterLocation = requireElement<HTMLInputElement>(document, "#filter-location");
-		this.filterByMedForm = requireElement<HTMLFormElement>(document, "#medicine-filter");
-		this.applyFilter = requireElement<HTMLButtonElement>(document, "#apply-filter");
 		this.message = requireElement<HTMLElement>(document, "#message");
 		this.catDetails = requireElement<HTMLElement>(document, "#cat-details");
 		this.catName = requireElement<HTMLSpanElement>(document, "#cat-name");
@@ -92,14 +72,65 @@ export class Dashboard {
 		this.newStatus = requireElement<HTMLInputElement>(document, "#new-status");
 		this.cancelStatus = requireElement<HTMLButtonElement>(document, "#cancel-status");
 
-        this.medicationPanel = new MedicationPanel(document, fetchLike, () => this.cat.value, () => this.showCat());
-		this.generalNotesPanel = new GeneralNotesPanel(document, fetchLike, () => this.cat.value, () => this.showCat());
+		this.medicationPanel = new MedicationPanel(
+			document,
+			fetchLike,
+			() => this.cat.value,
+			() => this.showCat(),
+		);
+		this.generalNotesPanel = new GeneralNotesPanel(
+			document,
+			fetchLike,
+			() => this.cat.value,
+			() => this.showCat(),
+		);
+		this.medicalNotesPanel = new MedicalNotesPanel(
+			document,
+			fetchLike,
+			() => this.cat.value,
+			() => this.showCat(),
+		);
+		this.newCatPanel = new NewCatPanel(
+			document,
+			fetchLike,
+			() => this.showCat(),
+			async (id: string): Promise<void> => {
+				const cats = await getCats(this.fetchLike);
+				if (cats.ok === false) {
+					this.message.textContent = cats.error;
+					return;
+				}
 
-		this.archiveCatButton = requireElement<HTMLButtonElement>(document, "#archive-cat");
-		this.archiveCatForm = requireElement<HTMLFormElement>(document, "#archive-cat-form");
-		this.archiveReason = requireElement<HTMLInputElement>(document, "#archive-reason");
-		this.cancelArchive = requireElement<HTMLButtonElement>(document, "#cancel-archive");
-
+				fillPicker(this.cat, cats.value);
+				this.cat.value = id;
+			},
+		);
+		this.archiveCatPanel = new ArchiveCatPanel(
+			document,
+			fetchLike,
+			() => this.cat.value,
+			() => this.showCat(),
+			async () => {
+				const updatedCats = await getCats(this.fetchLike);
+				if (updatedCats.ok === false) {
+					this.message.textContent = updatedCats.error;
+					return;
+				}
+				fillPicker(this.cat, updatedCats.value);
+			},
+			async () => {
+				const archivedCats = await getArchivedCats(this.fetchLike);
+				if (archivedCats.ok === false) {
+					this.message.textContent = archivedCats.error;
+					return;
+				}
+				fillArchivedCats(this.archivedCat, archivedCats.value);
+			},
+		);
+		this.filterPanel = new FilterPanel(document, fetchLike, (summaries: CatSummary[]) => {
+			this.catDetails.hidden = true;
+			fillPicker(this.cat, summaries);
+		});
 		this.fetchLike = fetchLike;
 	}
 
@@ -177,176 +208,22 @@ export class Dashboard {
 			this.message.textContent = "";
 		});
 
-		/** Add a new med to a cat */
+		/** Medication Panel */
 		this.medicationPanel.start();
 
-		/** Add a general note to a cat */
-		// !!!
+		/** General notes panel*/
+		this.generalNotesPanel.start();
 
-		/** Add a medical note to a cat */
-		this.addMedNote.addEventListener("click", (): void => {
-			this.addMedNoteForm.hidden = false;
-		});
-		this.addMedNoteForm.addEventListener("submit", async (event) => {
-			event.preventDefault();
-			const id = this.cat.value;
-			const content = this.medNoteContent.value;
-			const medNote = await addNewMedNote(this.fetchLike, id, content);
-			if (medNote.ok === false) {
-				this.message.textContent = medNote.error;
-				return;
-			}
-			await this.showCat();
-			this.addMedNoteForm.reset();
-			this.addMedNoteForm.hidden = true;
-			this.message.textContent = "";
-		});
-		this.cancelAddMedNote.addEventListener("click", (): void => {
-			this.addMedNoteForm.reset();
-			this.addMedNoteForm.hidden = true;
-			this.message.textContent = "";
-		});
+		/** Medical Notes Panel */
+		this.medicalNotesPanel.start();
 
-		/** Delete a general note for a cat */
-		this.deleteGenNote.addEventListener("click", (): void => {
-			this.deleteGenNoteForm.hidden = false;
-		});
-		this.deleteGenNoteForm.addEventListener("submit", async (event) => {
-			event.preventDefault();
-			const id = this.cat.value;
-			const noteNum = Number(this.deleteGenNoteNumber.value);
-			if (!Number.isInteger(noteNum) || noteNum <= 0) {
-				this.message.textContent = "Note number to delete must be a whole number > 0";
-				return;
-			}
-			const dGenNote = await deleteExisitingGenNote(this.fetchLike, id, noteNum);
-			if (dGenNote.ok === false) {
-				this.message.textContent = dGenNote.error;
-				return;
-			}
-			await this.showCat();
-			this.deleteGenNoteForm.reset();
-			this.deleteGenNoteForm.hidden = true;
-			this.message.textContent = "";
-		});
-		this.cancelDeleteGenNote.addEventListener("click", (): void => {
-			this.deleteGenNoteForm.reset();
-			this.deleteGenNoteForm.hidden = true;
-			this.message.textContent = "";
-		});
+		this.newCatPanel.addCat();
 
-		/** Delete a medical note for a cat */
-		this.deleteMedNote.addEventListener("click", (): void => {
-			this.deleteMedNoteForm.hidden = false;
-		});
-		this.deleteMedNoteForm.addEventListener("submit", async (event) => {
-			event.preventDefault();
-			const id = this.cat.value;
-			const noteNum = Number(this.deleteMedNoteNumber.value);
-			if (!Number.isInteger(noteNum) || noteNum <= 0) {
-				this.message.textContent = "Note number to delete must be a whole number > 0";
-				return;
-			}
-			const dMedNote = await deleteExisitingMedNote(this.fetchLike, id, noteNum);
-			if (dMedNote.ok === false) {
-				this.message.textContent = dMedNote.error;
-				return;
-			}
-			await this.showCat();
-			this.deleteMedNoteForm.reset();
-			this.deleteMedNoteForm.hidden = true;
-			this.message.textContent = "";
-		});
-		this.cancelDeleteMedNote.addEventListener("click", (): void => {
-			this.deleteMedNoteForm.reset();
-			this.deleteMedNoteForm.hidden = true;
-			this.message.textContent = "";
-		});
-
-		this.addCat();
-
-		this.filter.addEventListener("change", (): void => {
-			this.filterLocationForm.hidden = this.filter.value !== "need-attention";
-			this.filterByMedForm.hidden = this.filter.value !== "prescribed-med";
-		});
-
-		this.applyFilter.addEventListener("click", async (): Promise<void> => {
-			let result;
-			if (this.filter.value === "all") {
-				result = await getCats(this.fetchLike);
-			} else if (this.filter.value === "need-attention") {
-				const location = this.filterLocation.value;
-				result = await getAttentionCats(this.fetchLike, location);
-			} else if (this.filter.value === "prescribed-med") {
-				const medName = this.prescribedMed.value;
-				result = await getCatsByMed(this.fetchLike, medName);
-			} else {
-				return;
-			}
-			if (result.ok === false) {
-				this.message.textContent = result.error;
-				return;
-			}
-			this.catDetails.hidden = true;
-			fillPicker(this.cat, result.value);
-
-			this.filter.value = "all";
-			this.filterLocationForm.reset();
-			this.filterByMedForm.reset();
-
-			this.filterLocationForm.hidden = true;
-			this.filterByMedForm.hidden = true;
-
-			this.message.textContent = "";
-		});
+		//!!! filter
+		this.filterPanel.start();
 
 		/** Archive a cat */
-		this.archiveCatButton.addEventListener("click", (): void => {
-			this.archiveCatForm.hidden = false;
-		});
-
-		this.archiveCatForm.addEventListener("submit", async (event) => {
-			event.preventDefault();
-
-			const id = this.cat.value;
-			const reason = this.archiveReason.value;
-
-			const result = await archiveCatById(this.fetchLike, id, reason);
-
-			if (result.ok === false) {
-				this.message.textContent = result.error;
-				return;
-			}
-
-			// Refresh active cats
-			const updatedCats = await getCats(this.fetchLike);
-			if (updatedCats.ok === false) {
-				this.message.textContent = updatedCats.error;
-				return;
-			}
-
-			fillPicker(this.cat, updatedCats.value);
-
-			// Refresh archived cats
-			const archivedCats = await getArchivedCats(this.fetchLike);
-			if (archivedCats.ok === false) {
-				this.message.textContent = archivedCats.error;
-				return;
-			}
-
-			fillArchivedCats(this.archivedCat, archivedCats.value);
-
-			this.catDetails.hidden = true;
-			this.archiveCatForm.reset();
-			this.archiveCatForm.hidden = true;
-			this.message.textContent = "";
-		});
-
-		this.cancelArchive.addEventListener("click", (): void => {
-			this.archiveCatForm.reset();
-			this.archiveCatForm.hidden = true;
-			this.message.textContent = "";
-		});
+		this.archiveCatPanel.start();
 	}
 	/**
 	 * Fetches and displays the selected cat's details, medications,
@@ -383,60 +260,15 @@ export class Dashboard {
 		this.catStatus.textContent = cat.value.healthStatus;
 
 		/** The cats medications */
-        this.medicationPanel.display(cat.value.medications);
-		
+		this.medicationPanel.display(cat.value.medications);
 
 		/** The cats general notes */
 		this.generalNotesPanel.display(genNotes.value);
 
 		/** The cats medical notes */
-		this.catMedicalNotes.replaceChildren();
-		for (const note of medNotes.value) {
-			const li = this.catMedicalNotes.ownerDocument.createElement("li");
-			li.textContent = note;
-			this.catMedicalNotes.append(li);
-		}
-		this.catDetails.hidden = false;
-	}
-	/**
-	 * Registers event listeners for adding a new cat and cancelling the operation.
-	 * On successful submission, refreshes the cat picker and displays the new cat.
-	 * Displays an error message if adding the cat fails.
-	 *
-	 * @returns {void} registers the event listeners
-	 */
-	public addCat(): void {
-		this.addNewCat.addEventListener("click", (): void => {
-			this.addNewCatForm.hidden = false;
-		});
-		this.addNewCatForm.addEventListener("submit", async (event) => {
-			event.preventDefault();
-			const name = this.newCatName.value;
-			const id = this.newCatId.value;
-			const location = this.newCatLocation.value;
-			const newCat = await addACat(this.fetchLike, id, name, location);
-			if (newCat.ok === false) {
-				this.message.textContent = newCat.error;
-				return;
-			}
+		this.medicalNotesPanel.display(medNotes.value);
 
-			const cats = await getCats(this.fetchLike);
-			if (cats.ok === false) {
-				this.message.textContent = cats.error;
-				return;
-			}
-			fillPicker(this.cat, cats.value);
-			this.cat.value = id;
-			await this.showCat();
-			this.addNewCatForm.reset();
-			this.addNewCatForm.hidden = true;
-			this.message.textContent = "";
-		});
-		this.cancelAddNewCat.addEventListener("click", (): void => {
-			this.addNewCatForm.reset();
-			this.addNewCatForm.hidden = true;
-			this.message.textContent = "";
-		});
+		this.catDetails.hidden = false;
 	}
 }
 
@@ -482,7 +314,7 @@ export function fillArchivedCats(list: HTMLUListElement, cats: ArchivedCat[]): v
 		list.append(li);
 	}
 }
- 
+
 // export class Dashboard {
 // 	private cat: HTMLSelectElement;
 // 	private addNewCat: HTMLButtonElement;
@@ -1042,4 +874,3 @@ export function fillArchivedCats(list: HTMLUListElement, cats: ArchivedCat[]): v
 // 		list.append(li);
 // 	}
 // }
- 

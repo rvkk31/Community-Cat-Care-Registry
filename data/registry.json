@@ -44,6 +44,30 @@
         "medNotes": []
       },
       "reason": "Adopted"
+    },
+    {
+      "cat": {
+        "id": "04",
+        "name": "Mimi",
+        "location": "House",
+        "healthStatus": "healthy",
+        "meds": [],
+        "genNotes": [],
+        "medNotes": []
+      },
+      "reason": "Adopted"
+    },
+    {
+      "cat": {
+        "id": "07",
+        "name": "Tom",
+        "location": "---",
+        "healthStatus": "healthy",
+        "meds": [],
+        "genNotes": [],
+        "medNotes": []
+      },
+      "reason": "Bye"
     }
   ]
 }
