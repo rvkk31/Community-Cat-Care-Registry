@@ -26,9 +26,10 @@ import { GeneralNotesPanel } from "./GeneralNotesPanel";
 import { MedicalNotesPanel } from "./MedicalNotesPanel";
 import { MedicationPanel } from "./MedicationPanel";
 import { NewCatPanel } from "./NewCatPanel";
+
+
 export class Dashboard {
 	private cat: HTMLSelectElement;
-
 	private archivedCat: HTMLUListElement;
 	private message: HTMLElement;
 	private catDetails: HTMLElement;
@@ -44,16 +45,21 @@ export class Dashboard {
 	private changeStatusForm: HTMLFormElement;
 	private newStatus: HTMLInputElement;
 	private cancelStatus: HTMLButtonElement;
-
 	private medicationPanel: MedicationPanel;
 	private generalNotesPanel: GeneralNotesPanel;
 	private medicalNotesPanel: MedicalNotesPanel;
 	private newCatPanel: NewCatPanel;
 	private archiveCatPanel: ArchiveCatPanel;
 	private filterPanel: FilterPanel;
-
 	private fetchLike: FetchLike;
 
+    /**
+    * Initializes the Dashboard's HTML elements, API access, and component panels.
+    * Connects the panels to Dashboard through callbacks.
+    *
+    * @param {Document} document the HTML document
+    * @param {FetchLike} fetchLike the function to send requests with
+    */
 	public constructor(document: Document, fetchLike: FetchLike) {
 		this.cat = requireElement<HTMLSelectElement>(document, "#cat");
 		this.archivedCat = requireElement<HTMLUListElement>(document, "#archived-cats");
@@ -71,7 +77,6 @@ export class Dashboard {
 		this.changeStatusForm = requireElement<HTMLFormElement>(document, "#change-status-form");
 		this.newStatus = requireElement<HTMLInputElement>(document, "#new-status");
 		this.cancelStatus = requireElement<HTMLButtonElement>(document, "#cancel-status");
-
 		this.medicationPanel = new MedicationPanel(
 			document,
 			fetchLike,

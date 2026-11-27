@@ -178,6 +178,59 @@ As a community cat caregiver, I want to archive the record of a cat that has per
 * Given that a cat has already been archived, when a caregiver attempts to archive the same cat again, then the application reports an error and does not create a duplicate archived record.
 
 
+## Final Design
+
+### 1. Main Classes and Dependencies
+
+The Community Cat Registry follows a layered design, separating the domain model, REST API, and frontend interface.
+
+**Domain Model:** `Registry` manages the collection of cats, including registration, retrieval, updates, filtering, and archiving. Each `Cat` stores its ID, name, location, health status, medications, and general and medical notes. The `Med` and notes classes manage their respective data and validation rules. `Registry` depends on these model classes to perform operations on cats.
+
+**REST API:** The server exposes HTTP endpoints for interacting with the registry. Route handlers depend on the domain model to retrieve and modify data, while the frontend communicates with the server through HTTP requests.
+
+**Frontend API (`client/api.ts`):** Functions such as `getCats()`, `getACat()`, `addACat()`, `changeLoc()`, and `archiveCatById()` handle HTTP requests and validate responses. These functions depend on the injected `FetchLike` function rather than directly accessing the domain model.
+
+**Frontend Components:** `Dashboard` coordinates the user interface through `start()` and `showCat()`. It creates and communicates with six specialized components:
+
+- `NewCatPanel` — registers cats through `addCat()`.
+- `MedicationPanel` — adds and displays medications through `start()` and `display()`.
+- `GeneralNotesPanel` and `MedicalNotesPanel` — manage their respective notes through `start()` and `display()`.
+- `ArchiveCatPanel` — archives cats and refreshes the active and archived lists.
+- `FilterPanel` — filters cats by location or prescribed medication.
+
+These panels depend on functions from `client/api.ts`. They communicate with `Dashboard` through callbacks rather than directly manipulating its private fields. For example, `NewCatPanel` invokes callbacks to refresh the cat dropdown and display the newly registered cat.
+
+### 2. Design Strengths
+
+**Strength 1: Separation of responsibilities**
+
+Decomposing `Dashboard` into specialized panels makes individual features easier to modify. For example, changing how medications are entered or displayed would primarily involve `MedicationPanel`, without modifying the general and medical notes panels. Similarly, adding another filtering criterion would mainly involve `FilterPanel` and the relevant API function.
+
+This reduces the likelihood that changes to one feature will unintentionally affect unrelated features.
+
+**Strength 2: Reduced coupling through callbacks and API abstraction**
+
+Components such as `NewCatPanel` and `ArchiveCatPanel` receive callbacks for refreshing the interface instead of directly accessing `Dashboard`'s private elements. Consequently, the internal implementation of `Dashboard.showCat()` or the dropdown can change without requiring the panels to know those details.
+
+Furthermore, frontend components communicate through `client/api.ts` rather than constructing HTTP requests themselves. Since API functions accept `FetchLike`, network requests can be replaced with mock implementations during testing without changing the frontend components.
+
+### 3. Design Weaknesses and Improvements
+
+**Weakness 1: Duplication between the notes panels**
+
+`GeneralNotesPanel` and `MedicalNotesPanel` contain very similar logic for displaying notes, adding notes, deleting notes, validating note numbers, and handling forms.
+
+If a future requirement introduced another notes category, such as feeding notes, a third panel with substantially duplicated functionality might be needed. Similarly, changing how note deletion works would require changes in both existing panels, increasing the risk of inconsistent behaviour.
+
+**Improvement:** Introduce a configurable `NotesPanel` that accepts the relevant HTML selectors and API functions as constructor parameters. The same class could then manage different note categories without duplicating their event-handling logic.
+
+**Weakness 2: Dashboard still has multiple responsibilities and depends on concrete panels**
+
+Although `Dashboard` has been decomposed, it still handles location and health-status updates, displays basic cat information, initializes every concrete panel, and coordinates their callbacks.
+
+For example, adding a new editable cat attribute, such as an estimated age, would require changes to the domain model, REST API, frontend API, and `Dashboard`'s fields, event listeners, and display logic. As more attributes are introduced, `Dashboard` could become large again.
+
+**Improvement:** Extract the basic cat information and update functionality into a separate `CatDetailsPanel`. `Dashboard` would then focus primarily on coordinating components and responding to cat selection. This would localize future changes to editable cat attributes and reduce the number of responsibilities handled by `Dashboard`.
 
 
 
@@ -197,22 +250,6 @@ As a community cat caregiver, I want to archive the record of a cat that has per
 
 
 
-
-
-# TITLE 
-## SubTitle!
-
-This file is where you will capture details about your 210 project. 
-
-### Project Specification
-
-The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
-
-### Repository Mechanics
-
-The mechanics of working with this repository can be found in [DEV.md](DEV.md).
-
-For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 
 
 
