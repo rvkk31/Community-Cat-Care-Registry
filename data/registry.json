@@ -10,6 +10,11 @@
           "name": "Antibiotic",
           "dosage": 3,
           "instructions": "take with food"
+        },
+        {
+          "name": "PainKiller",
+          "dosage": 3,
+          "instructions": "With food"
         }
       ],
       "genNotes": [
@@ -27,5 +32,18 @@
       "medNotes": []
     }
   ],
-  "archivedCats": []
+  "archivedCats": [
+    {
+      "cat": {
+        "id": "003",
+        "name": "Ralph",
+        "location": "Void deck",
+        "healthStatus": "healthy",
+        "meds": [],
+        "genNotes": [],
+        "medNotes": []
+      },
+      "reason": "Adopted"
+    }
+  ]
 }
