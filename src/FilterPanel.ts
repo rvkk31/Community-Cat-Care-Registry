@@ -1,4 +1,4 @@
-import { type CatSummary, type FetchLike, getAttentionCats, getCats, getCatsByMed } from "./client/api";
+import { CatApi, type CatSummary } from "./client/api";
 import { requireElement } from "./dom";
 
 export class FilterPanel {
@@ -10,7 +10,7 @@ export class FilterPanel {
 	private applyFilter: HTMLButtonElement;
 	private message: HTMLElement;
 	private onFilter: (summaries: CatSummary[]) => void;
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 
 	/**
 	 * Initializes the filter panel's HTML elements, API access, and callback.
@@ -20,7 +20,7 @@ export class FilterPanel {
 	 * @param {(summaries: CatSummary[]) => void} onFilter updates the cat
 	 *   dropdown with the filtered cats and hides the previous cat's details
 	 */
-	public constructor(document: Document, fetchLike: FetchLike, onFilter: (summaries: CatSummary[]) => void) {
+	public constructor(document: Document, catApi: CatApi, onFilter: (summaries: CatSummary[]) => void) {
 		this.filter = requireElement<HTMLSelectElement>(document, "#filter");
 		this.filterLocationForm = requireElement<HTMLFormElement>(document, "#location-filter");
 		this.prescribedMed = requireElement<HTMLInputElement>(document, "#filter-by-med");
@@ -29,7 +29,7 @@ export class FilterPanel {
 		this.applyFilter = requireElement<HTMLButtonElement>(document, "#apply-filter");
 		this.message = requireElement<HTMLElement>(document, "#message");
 		this.onFilter = onFilter;
-		this.fetchLike = fetchLike;
+		this.catApi = catApi;
 	}
 	/**
 	 * Registers event listeners for selecting and applying cat filters.
@@ -47,13 +47,13 @@ export class FilterPanel {
 		this.applyFilter.addEventListener("click", async (): Promise<void> => {
 			let result;
 			if (this.filter.value === "all") {
-				result = await getCats(this.fetchLike);
+				result = await this.catApi.getCats();
 			} else if (this.filter.value === "need-attention") {
 				const location = this.filterLocation.value;
-				result = await getAttentionCats(this.fetchLike, location);
+				result = await this.catApi.getAttentionCats(location);
 			} else if (this.filter.value === "prescribed-med") {
 				const medName = this.prescribedMed.value;
-				result = await getCatsByMed(this.fetchLike, medName);
+				result = await this.catApi.getCatsByMed(medName);
 			} else {
 				return;
 			}

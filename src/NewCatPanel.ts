@@ -1,4 +1,4 @@
-import { addACat, type FetchLike, getCats } from "./client/api";
+import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
 export class NewCatPanel {
@@ -9,7 +9,7 @@ export class NewCatPanel {
 	private newCatLocation: HTMLInputElement;
 	private cancelAddNewCat: HTMLButtonElement;
 
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 
 	private refresh: () => Promise<void>;
 	private refreshPicker: (id: string) => Promise<void>;
@@ -26,7 +26,7 @@ export class NewCatPanel {
 	 */
 	public constructor(
 		document: Document,
-		fetchLike: FetchLike,
+		catApi: CatApi,
 		refresh: () => Promise<void>,
 		refreshPicker: (id: string) => Promise<void>,
 	) {
@@ -38,7 +38,7 @@ export class NewCatPanel {
 		this.cancelAddNewCat = requireElement<HTMLButtonElement>(document, "#cancel-add-cat");
 		this.message = requireElement<HTMLElement>(document, "#message");
 
-		this.fetchLike = fetchLike;
+		this.catApi = catApi;
 		this.refreshPicker = refreshPicker;
 		this.refresh = refresh;
 	}
@@ -59,7 +59,7 @@ export class NewCatPanel {
 			const name = this.newCatName.value;
 			const id = this.newCatId.value;
 			const location = this.newCatLocation.value;
-			const newCat = await addACat(this.fetchLike, id, name, location);
+			const newCat = await this.catApi.addACat(id, name, location);
 			if (newCat.ok === false) {
 				this.message.textContent = newCat.error;
 				return;

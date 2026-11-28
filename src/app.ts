@@ -1,4 +1,4 @@
-import type { FetchLike } from "./client/api";
+import { FetchLike, HttpsApi } from "./client/api";
 import { Dashboard } from "./dashboard";
 
 /**
@@ -11,6 +11,6 @@ import { Dashboard } from "./dashboard";
  *   shown; rejects if the page is missing a contract element
  */
 export async function wire(document: Document, fetchLike: FetchLike): Promise<void> {
-	const dashboard: Dashboard = new Dashboard(document, fetchLike);
+	const dashboard: Dashboard = new Dashboard(document, new HttpsApi(fetchLike));
 	await dashboard.start();
 }

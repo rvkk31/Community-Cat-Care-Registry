@@ -1,4 +1,4 @@
-import { addNewMed, type FetchLike, type MedData } from "./client/api";
+import { CatApi, type MedData } from "./client/api";
 import { requireElement } from "./dom";
 
 export class MedicationPanel {
@@ -10,7 +10,7 @@ export class MedicationPanel {
 	private newMedInstructions: HTMLInputElement;
 	private cancelAddMed: HTMLButtonElement;
 
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 	private selectedId: () => string;
 	private refresh: () => Promise<void>;
 	private message: HTMLElement;
@@ -23,7 +23,7 @@ export class MedicationPanel {
 	 * @param {() => string} selectedId retrieves the currently selected cat's ID
 	 * @param {() => Promise<void>} refresh refreshes the selected cat's information
 	 */
-	public constructor(document: Document, fetchLike: FetchLike, selectedId: () => string, refresh: () => Promise<void>) {
+	public constructor(document: Document, catApi: CatApi, selectedId: () => string, refresh: () => Promise<void>) {
 		this.catMedications = requireElement<HTMLUListElement>(document, "#cat-medications");
 		this.addMed = requireElement<HTMLButtonElement>(document, "#add-med");
 		this.addMedForm = requireElement<HTMLFormElement>(document, "#add-new-med");
@@ -33,7 +33,7 @@ export class MedicationPanel {
 		this.cancelAddMed = requireElement<HTMLButtonElement>(document, "#cancel-add-med");
 		this.message = requireElement<HTMLElement>(document, "#message");
 
-		this.fetchLike = fetchLike;
+		this.catApi = catApi;
 		this.selectedId = selectedId;
 		this.refresh = refresh;
 	}
@@ -58,7 +58,7 @@ export class MedicationPanel {
 				return;
 			}
 			const instructions = this.newMedInstructions.value;
-			const newMed = await addNewMed(this.fetchLike, id, medName, dosage, instructions);
+			const newMed = await this.catApi.addNewMed(id, medName, dosage, instructions);
 			if (newMed.ok === false) {
 				this.message.textContent = newMed.error;
 				return;

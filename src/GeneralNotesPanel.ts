@@ -1,4 +1,4 @@
-import { addNewGenNote, deleteExisitingGenNote, type FetchLike } from "./client/api";
+import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
 export class GeneralNotesPanel {
@@ -12,12 +12,12 @@ export class GeneralNotesPanel {
 	private deleteGenNoteNumber: HTMLInputElement;
 	private cancelDeleteGenNote: HTMLButtonElement;
 
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 	private selectedId: () => string;
 	private refresh: () => Promise<void>;
 	private message: HTMLElement;
 
-	public constructor(document: Document, fetchLike: FetchLike, selectedId: () => string, refresh: () => Promise<void>) {
+	public constructor(document: Document, catApi: CatApi, selectedId: () => string, refresh: () => Promise<void>) {
 		this.catGeneralNotes = requireElement<HTMLUListElement>(document, "#cat-general-notes");
 		this.addGenNote = requireElement<HTMLButtonElement>(document, "#add-gen-note");
 		this.addGenNoteForm = requireElement<HTMLFormElement>(document, "#add-gen-note-form");
@@ -29,7 +29,7 @@ export class GeneralNotesPanel {
 		this.cancelDeleteGenNote = requireElement<HTMLButtonElement>(document, "#cancel-delete-genNote");
 		this.message = requireElement<HTMLElement>(document, "#message");
 
-		this.fetchLike = fetchLike;
+		this.catApi = catApi;
 		this.selectedId = selectedId;
 		this.refresh = refresh;
 	}
@@ -42,7 +42,7 @@ export class GeneralNotesPanel {
 			event.preventDefault();
 			const id = this.selectedId();
 			const content = this.genNoteContent.value;
-			const genNote = await addNewGenNote(this.fetchLike, id, content);
+			const genNote = await this.catApi.addNewGenNote(id, content);
 			if (genNote.ok === false) {
 				this.message.textContent = genNote.error;
 				return;
@@ -68,7 +68,7 @@ export class GeneralNotesPanel {
 				this.message.textContent = "Note number to delete must be a whole number > 0";
 				return;
 			}
-			const dGenNote = await deleteExisitingGenNote(this.fetchLike, id, noteNum);
+			const dGenNote = await this.catApi.deleteExisitingGenNote(id, noteNum);
 			if (dGenNote.ok === false) {
 				this.message.textContent = dGenNote.error;
 				return;

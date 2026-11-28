@@ -1,32 +1,11 @@
 import { ArchiveCatPanel } from "./ArchiveCatPanel";
-import {
-	type ArchivedCat,
-	addACat,
-	addNewGenNote,
-	addNewMed,
-	addNewMedNote,
-	archiveCatById,
-	type CatSummary,
-	changeLoc,
-	changeSts,
-	deleteExisitingGenNote,
-	deleteExisitingMedNote,
-	type FetchLike,
-	getACat,
-	getArchivedCats,
-	getAttentionCats,
-	getCats,
-	getCatsByMed,
-	getGenNotes,
-	getMedNotes,
-} from "./client/api";
+import { type ArchivedCat, CatApi, type CatSummary, type FetchLike } from "./client/api";
 import { requireElement } from "./dom";
 import { FilterPanel } from "./FilterPanel";
 import { GeneralNotesPanel } from "./GeneralNotesPanel";
 import { MedicalNotesPanel } from "./MedicalNotesPanel";
 import { MedicationPanel } from "./MedicationPanel";
-import { NewCatPanel } from "./NewCatPanel";
-
+import { NewCatPanel } from "./NewCatPanel"; 
 
 export class Dashboard {
 	private cat: HTMLSelectElement;
@@ -51,16 +30,16 @@ export class Dashboard {
 	private newCatPanel: NewCatPanel;
 	private archiveCatPanel: ArchiveCatPanel;
 	private filterPanel: FilterPanel;
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 
-    /**
-    * Initializes the Dashboard's HTML elements, API access, and component panels.
-    * Connects the panels to Dashboard through callbacks.
-    *
-    * @param {Document} document the HTML document
-    * @param {FetchLike} fetchLike the function to send requests with
-    */
-	public constructor(document: Document, fetchLike: FetchLike) {
+	/**
+	 * Initializes the Dashboard's HTML elements, API access, and component panels.
+	 * Connects the panels to Dashboard through callbacks.
+	 *
+	 * @param {Document} document the HTML document
+	 * @param {FetchLike} fetchLike the function to send requests with
+	 */
+	public constructor(document: Document, catApi: CatApi) {
 		this.cat = requireElement<HTMLSelectElement>(document, "#cat");
 		this.archivedCat = requireElement<HTMLUListElement>(document, "#archived-cats");
 		this.message = requireElement<HTMLElement>(document, "#message");
@@ -77,30 +56,31 @@ export class Dashboard {
 		this.changeStatusForm = requireElement<HTMLFormElement>(document, "#change-status-form");
 		this.newStatus = requireElement<HTMLInputElement>(document, "#new-status");
 		this.cancelStatus = requireElement<HTMLButtonElement>(document, "#cancel-status");
+		this.catApi = catApi;
 		this.medicationPanel = new MedicationPanel(
 			document,
-			fetchLike,
+			this.catApi,
 			() => this.cat.value,
 			() => this.showCat(),
 		);
 		this.generalNotesPanel = new GeneralNotesPanel(
 			document,
-			fetchLike,
+			this.catApi,
 			() => this.cat.value,
 			() => this.showCat(),
 		);
 		this.medicalNotesPanel = new MedicalNotesPanel(
 			document,
-			fetchLike,
+			this.catApi,
 			() => this.cat.value,
 			() => this.showCat(),
 		);
 		this.newCatPanel = new NewCatPanel(
 			document,
-			fetchLike,
+			this.catApi,
 			() => this.showCat(),
 			async (id: string): Promise<void> => {
-				const cats = await getCats(this.fetchLike);
+				const cats = await this.catApi.getCats();
 				if (cats.ok === false) {
 					this.message.textContent = cats.error;
 					return;
@@ -112,11 +92,11 @@ export class Dashboard {
 		);
 		this.archiveCatPanel = new ArchiveCatPanel(
 			document,
-			fetchLike,
+			this.catApi,
 			() => this.cat.value,
 			() => this.showCat(),
 			async () => {
-				const updatedCats = await getCats(this.fetchLike);
+				const updatedCats = await this.catApi.getCats();
 				if (updatedCats.ok === false) {
 					this.message.textContent = updatedCats.error;
 					return;
@@ -124,7 +104,7 @@ export class Dashboard {
 				fillPicker(this.cat, updatedCats.value);
 			},
 			async () => {
-				const archivedCats = await getArchivedCats(this.fetchLike);
+				const archivedCats = await this.catApi.getArchivedCats();
 				if (archivedCats.ok === false) {
 					this.message.textContent = archivedCats.error;
 					return;
@@ -132,11 +112,10 @@ export class Dashboard {
 				fillArchivedCats(this.archivedCat, archivedCats.value);
 			},
 		);
-		this.filterPanel = new FilterPanel(document, fetchLike, (summaries: CatSummary[]) => {
+		this.filterPanel = new FilterPanel(document, this.catApi, (summaries: CatSummary[]) => {
 			this.catDetails.hidden = true;
 			fillPicker(this.cat, summaries);
 		});
-		this.fetchLike = fetchLike;
 	}
 
 	/**
@@ -148,14 +127,14 @@ export class Dashboard {
 	 * and the event listeners are registered
 	 */
 	public async start(): Promise<void> {
-		const cats = await getCats(this.fetchLike);
+		const cats = await this.catApi.getCats();
 		if (cats.ok === false) {
 			this.message.textContent = cats.error;
 			return;
 		}
 		fillPicker(this.cat, cats.value);
 
-		const archived = await getArchivedCats(this.fetchLike);
+		const archived = await this.catApi.getArchivedCats();
 		if (archived.ok === false) {
 			this.message.textContent = archived.error;
 		} else {
@@ -173,7 +152,7 @@ export class Dashboard {
 			event.preventDefault();
 			const id = this.cat.value;
 			const newLoc = this.newLocation.value;
-			const location = await changeLoc(this.fetchLike, id, newLoc);
+			const location = await this.catApi.changeLoc(id, newLoc);
 			if (location.ok === false) {
 				this.message.textContent = location.error;
 				return;
@@ -197,7 +176,7 @@ export class Dashboard {
 			event.preventDefault();
 			const id = this.cat.value;
 			const newSts = this.newStatus.value;
-			const status = await changeSts(this.fetchLike, id, newSts);
+			const status = await this.catApi.changeSts(id, newSts);
 			if (status.ok === false) {
 				this.message.textContent = status.error;
 				return;
@@ -244,17 +223,17 @@ export class Dashboard {
 			this.catDetails.hidden = true;
 			return;
 		}
-		const cat = await getACat(this.fetchLike, id);
+		const cat = await this.catApi.getACat(id);
 		if (cat.ok === false) {
 			this.message.textContent = cat.error;
 			return;
 		}
-		const genNotes = await getGenNotes(this.fetchLike, id);
+		const genNotes = await this.catApi.getGenNotes(id);
 		if (genNotes.ok === false) {
 			this.message.textContent = genNotes.error;
 			return;
 		}
-		const medNotes = await getMedNotes(this.fetchLike, id);
+		const medNotes = await this.catApi.getMedNotes(id);
 		if (medNotes.ok === false) {
 			this.message.textContent = medNotes.error;
 			return;

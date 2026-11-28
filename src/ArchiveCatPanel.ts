@@ -1,4 +1,4 @@
-import { archiveCatById, type FetchLike } from "./client/api";
+import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
 export class ArchiveCatPanel {
@@ -7,7 +7,7 @@ export class ArchiveCatPanel {
 	private archiveReason: HTMLInputElement;
 	private cancelArchive: HTMLButtonElement;
 
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 	private selectedId: () => string;
 	private refresh: () => Promise<void>;
 	private refreshPicker: () => Promise<void>;
@@ -26,7 +26,7 @@ export class ArchiveCatPanel {
 	 */
 	public constructor(
 		document: Document,
-		fetchLike: FetchLike,
+		catApi: CatApi,
 		selectedId: () => string,
 		refresh: () => Promise<void>,
 		refreshPicker: () => Promise<void>,
@@ -38,7 +38,7 @@ export class ArchiveCatPanel {
 		this.cancelArchive = requireElement<HTMLButtonElement>(document, "#cancel-archive");
 		this.message = requireElement<HTMLElement>(document, "#message");
 
-		this.fetchLike = fetchLike;
+		this.catApi = catApi;
 		this.selectedId = selectedId;
 		this.refresh = refresh;
 		this.refreshPicker = refreshPicker;
@@ -62,7 +62,7 @@ export class ArchiveCatPanel {
 			const id = this.selectedId();
 			const reason = this.archiveReason.value;
 
-			const result = await archiveCatById(this.fetchLike, id, reason);
+			const result = await this.catApi.archiveCatById(id, reason);
 
 			if (result.ok === false) {
 				this.message.textContent = result.error;

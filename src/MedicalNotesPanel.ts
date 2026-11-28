@@ -1,4 +1,4 @@
-import { addNewMedNote, deleteExisitingMedNote, type FetchLike } from "./client/api";
+import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
 export class MedicalNotesPanel {
@@ -12,7 +12,7 @@ export class MedicalNotesPanel {
 	private deleteMedNoteNumber: HTMLInputElement;
 	private cancelDeleteMedNote: HTMLButtonElement;
 
-	private fetchLike: FetchLike;
+	private catApi: CatApi;
 	private selectedId: () => string;
 	private refresh: () => Promise<void>;
 	private message: HTMLElement;
@@ -25,7 +25,7 @@ export class MedicalNotesPanel {
 	 * @param {() => string} selectedId retrieves the currently selected cat's ID
 	 * @param {() => Promise<void>} refresh refreshes the selected cat's information
 	 */
-	public constructor(document: Document, fetchLike: FetchLike, selectedId: () => string, refresh: () => Promise<void>) {
+	public constructor(document: Document, catApi: CatApi, selectedId: () => string, refresh: () => Promise<void>) {
 		this.catMedicalNotes = requireElement<HTMLUListElement>(document, "#cat-medical-notes");
 		this.addMedNote = requireElement<HTMLButtonElement>(document, "#add-med-note");
 		this.addMedNoteForm = requireElement<HTMLFormElement>(document, "#add-med-note-form");
@@ -37,7 +37,7 @@ export class MedicalNotesPanel {
 		this.cancelDeleteMedNote = requireElement<HTMLButtonElement>(document, "#cancel-delete-medNote");
 		this.message = requireElement<HTMLElement>(document, "#message");
 
-		this.fetchLike = fetchLike;
+		this.catApi = catApi;
 		this.selectedId = selectedId;
 		this.refresh = refresh;
 	}
@@ -56,7 +56,7 @@ export class MedicalNotesPanel {
 			event.preventDefault();
 			const id = this.selectedId();
 			const content = this.medNoteContent.value;
-			const genNote = await addNewMedNote(this.fetchLike, id, content);
+			const genNote = await this.catApi.addNewMedNote(id, content);
 			if (genNote.ok === false) {
 				this.message.textContent = genNote.error;
 				return;
@@ -82,7 +82,7 @@ export class MedicalNotesPanel {
 				this.message.textContent = "Note number to delete must be a whole number > 0";
 				return;
 			}
-			const dGenNote = await deleteExisitingMedNote(this.fetchLike, id, noteNum);
+			const dGenNote = await this.catApi.deleteExisitingMedNote(id, noteNum);
 			if (dGenNote.ok === false) {
 				this.message.textContent = dGenNote.error;
 				return;
