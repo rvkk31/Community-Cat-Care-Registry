@@ -9,6 +9,10 @@ export class MedicationPanel {
 	private newMedDosage: HTMLInputElement;
 	private newMedInstructions: HTMLInputElement;
 	private cancelAddMed: HTMLButtonElement;
+	private deleteMed: HTMLButtonElement;
+	private deleteMedForm: HTMLFormElement;
+	private deleteMedName: HTMLInputElement;
+	private cancelDeleteMed: HTMLButtonElement;
 
 	private catApi: CatApi;
 	private selectedId: () => string;
@@ -32,6 +36,10 @@ export class MedicationPanel {
 		this.newMedInstructions = requireElement<HTMLInputElement>(document, "#instructions");
 		this.cancelAddMed = requireElement<HTMLButtonElement>(document, "#cancel-add-med");
 		this.message = requireElement<HTMLElement>(document, "#message");
+		this.deleteMed = requireElement<HTMLButtonElement>(document, "#delete-med");
+		this.deleteMedForm = requireElement<HTMLFormElement>(document, "#delete-current-med");
+		this.deleteMedName = requireElement<HTMLInputElement>(document, "#delete-med-name");
+		this.cancelDeleteMed = requireElement<HTMLButtonElement>(document, "#cancel-delete-med");
 
 		this.catApi = catApi;
 		this.selectedId = selectedId;
@@ -73,6 +81,28 @@ export class MedicationPanel {
 			this.addMedForm.hidden = true;
 			this.message.textContent = "";
 		});
+		this.deleteMed.addEventListener("click", (): void => {
+			this.deleteMedForm.hidden = false;
+		});
+		this.deleteMedForm.addEventListener("submit", async (event) => {
+			event.preventDefault();
+			const id = this.selectedId();
+			const delMedName = this.deleteMedName.value;
+			const delMed = await this.catApi.deleteCurrentMed(id, delMedName);
+			if (delMed.ok === false) {
+				this.message.textContent = delMed.error;
+				return;
+			}
+			await this.refresh();
+			this.deleteMedForm.reset();
+			this.deleteMedForm.hidden = true;
+			this.message.textContent = "";
+		});
+		this.cancelDeleteMed.addEventListener("click", (): void => {
+			this.deleteMedForm.reset();
+			this.deleteMedForm.hidden = true;
+			this.message.textContent = "";
+		}); 
 	}
 	/**
 	 * Replaces the displayed medication list with the selected cat's medications.

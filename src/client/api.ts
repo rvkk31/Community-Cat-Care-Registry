@@ -357,6 +357,8 @@ export interface CatApi {
 
 	addNewMed(id: string, name: string, dosage: number, instructions: string): Promise<Result<void, string>>;
 
+	deleteCurrentMed(id: string, medName: string): Promise<Result<void, string>>;
+
 	addNewGenNote(id: string, note: string): Promise<Result<void, string>>;
 
 	addNewMedNote(id: string, note: string): Promise<Result<void, string>>;
@@ -572,6 +574,31 @@ export class HttpsApi implements CatApi {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ name: name, dosage: dosage, instructions: instructions }),
+			});
+
+			if (response.ok === false) {
+				const body = await bodyOf(response);
+				return {
+					ok: false,
+					error: failureMessage(response.status, body),
+				};
+			}
+
+			return { ok: true, value: undefined };
+		} catch (error) {
+			return {
+				ok: false,
+				error: "could not reach the registry: " + String(error),
+			};
+		}
+	}
+
+	public async deleteCurrentMed(id: string, medName: string): Promise<Result<void, string>> {
+		try {
+			const response = await this.fetchLike("cats/" + encodeURIComponent(id) + "/meds/" 
+			+ encodeURIComponent(medName), 
+			{
+				method: "DELETE"
 			});
 
 			if (response.ok === false) {

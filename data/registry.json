@@ -3,24 +3,22 @@
     {
       "id": "Cat-001",
       "name": "Ash",
-      "location": "Void deck",
-      "healthStatus": "monitor",
+      "location": "carpark",
+      "healthStatus": "healthy",
       "meds": [
         {
           "name": "Antibiotic",
           "dosage": 3,
           "instructions": "take with food"
-        },
-        {
-          "name": "PainKiller",
-          "dosage": 3,
-          "instructions": "With food"
         }
       ],
       "genNotes": [
+        "2. Need to brush him",
         "1. He ate well yesterday"
       ],
-      "medNotes": []
+      "medNotes": [
+        "1. Gave him antibiotic on Monday"
+      ]
     },
     {
       "id": "Cat-002",

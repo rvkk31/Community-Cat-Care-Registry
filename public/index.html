@@ -80,6 +80,7 @@
 				<h3>Medications</h3>
 				<ul id="cat-medications"></ul>
 				<button id="add-med" type="button">+ Add Medication</button>
+				<button id="delete-med" type="button">+ Delete Medication</button>
 			</section>
 
 			<form id="add-new-med" hidden>
@@ -96,6 +97,16 @@
 
 				<button type="submit">Save Medication</button>
 				<button id="cancel-add-med" type="button">Cancel</button>
+			</form>
+
+			<form id="delete-current-med" hidden>
+				<h3>Delete medication</h3>
+
+				<label for="delete-med-name">Medication Name</label>
+				<input id="delete-med-name" type="text" required>
+
+				<button type="submit">Delete Medication</button>
+				<button id="cancel-delete-med" type="button">Cancel</button>
 			</form>
 
 			<!-- General Notes -->
