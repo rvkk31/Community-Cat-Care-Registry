@@ -182,74 +182,59 @@ As a community cat caregiver, I want to archive the record of a cat that has per
 
 ### 1. Main Classes and Dependencies
 
-The Community Cat Registry follows a layered design, separating the domain model, REST API, and frontend interface.
+The Community Cat Registry is divided into three main parts: the domain model, the REST API, and the frontend.
 
-**Domain Model:** `Registry` manages the collection of cats, including registration, retrieval, updates, filtering, and archiving. Each `Cat` stores its ID, name, location, health status, medications, and general and medical notes. The `Med` and notes classes manage their respective data and validation rules. `Registry` depends on these model classes to perform operations on cats.
+**Domain Model:** The `Registry` class manages the collection of cats, including registration, retrieval, filtering, updates, and archiving. Each `Cat` stores its ID, name, location, health status, medications, and notes. The `Med` and `Notes` classes manage their respective information and validation rules. `Registry` depends on these classes to perform operations on cats.
 
-**REST API:** The server exposes HTTP endpoints for interacting with the registry. Route handlers depend on the domain model to retrieve and modify data, while the frontend communicates with the server through HTTP requests.
+**REST API:** The server exposes HTTP endpoints that allow the frontend to retrieve and modify registry information. The route handlers interact with the domain model to perform the requested operations.
 
-**Frontend API (`client/api.ts`):** Functions such as `getCats()`, `getACat()`, `addACat()`, `changeLoc()`, and `archiveCatById()` handle HTTP requests and validate responses. These functions depend on the injected `FetchLike` function rather than directly accessing the domain model.
+**Frontend API:** The `CatApi` interface defines the operations available to the frontend, including `getCats()`, `getACat()`, `addACat()`, `changeSts()`, and `archiveCatById()`. The `HttpsApi` class implements this interface, using a `FetchLike` function to send HTTP requests. It also checks response data and returns `Result` objects to indicate success or failure.
 
-**Frontend Components:** `Dashboard` coordinates the user interface through `start()` and `showCat()`. It creates and communicates with six specialized components:
+**Frontend Components:** The `Dashboard` class coordinates the interface through its `start()` and `showCat()` methods. It creates and manages six specialized components:
 
-- `NewCatPanel` — registers cats through `addCat()`.
-- `MedicationPanel` — adds and displays medications through `start()` and `display()`.
-- `GeneralNotesPanel` and `MedicalNotesPanel` — manage their respective notes through `start()` and `display()`.
-- `ArchiveCatPanel` — archives cats and refreshes the active and archived lists.
-- `FilterPanel` — filters cats by location or prescribed medication.
+- `NewCatPanel` registers new cats through `addCat()`.
+- `MedicationPanel` manages adding, deleting, and displaying medications.
+- `GeneralNotesPanel` manages general notes.
+- `MedicalNotesPanel` manages medical notes.
+- `ArchiveCatPanel` archives cats and updates the active and archived lists.
+- `FilterPanel` filters cats by location or prescribed medication.
 
-These panels depend on functions from `client/api.ts`. They communicate with `Dashboard` through callbacks rather than directly manipulating its private fields. For example, `NewCatPanel` invokes callbacks to refresh the cat dropdown and display the newly registered cat.
+`Dashboard` and its panels depend on the `CatApi` interface rather than directly on `HttpsApi` or `FetchLike`. The panels also receive callbacks from `Dashboard` to retrieve the selected cat's ID and refresh the interface after successful operations.
 
 ### 2. Design Strengths
 
-**Strength 1: Separation of responsibilities**
+**Strength 1: Reduced coupling through the CatApi interface**
 
-Decomposing `Dashboard` into specialized panels makes individual features easier to modify. For example, changing how medications are entered or displayed would primarily involve `MedicationPanel`, without modifying the general and medical notes panels. Similarly, adding another filtering criterion would mainly involve `FilterPanel` and the relevant API function.
+Previously, `Dashboard` and its panels depended directly on `FetchLike` and called HTTP-related functions. The introduction of `CatApi` separates the frontend interface from the implementation of HTTP requests.
 
-This reduces the likelihood that changes to one feature will unintentionally affect unrelated features.
+For example, `MedicationPanel` calls `this.catApi.addNewMed()` without knowing how the HTTP request is constructed. If the application later used a different method of accessing registry data, a new implementation of `CatApi` could be introduced without changing the panels.
 
-**Strength 2: Reduced coupling through callbacks and API abstraction**
+This also makes testing easier. A `FakeCatApi` could implement the same interface and return predefined results without requiring a running server.
 
-Components such as `NewCatPanel` and `ArchiveCatPanel` receive callbacks for refreshing the interface instead of directly accessing `Dashboard`'s private elements. Consequently, the internal implementation of `Dashboard.showCat()` or the dropdown can change without requiring the panels to know those details.
+**Strength 2: Better cohesion through decomposition**
 
-Furthermore, frontend components communicate through `client/api.ts` rather than constructing HTTP requests themselves. Since API functions accept `FetchLike`, network requests can be replaced with mock implementations during testing without changing the frontend components.
+The original `Dashboard` handled registration, medications, notes, filtering, archiving, and displaying cat information. These responsibilities have now been separated into six specialized panels, each focusing on a particular feature.
+
+For example, changing how medications are displayed would primarily require modifying `MedicationPanel`, while changes to filtering would primarily affect `FilterPanel`. This reduces the risk of unintentionally affecting unrelated functionality.
+
+Furthermore, panels communicate with `Dashboard` through callbacks rather than directly accessing its private fields. For example, `NewCatPanel` requests a dropdown refresh through a callback instead of directly manipulating `Dashboard`'s cat picker. This preserves encapsulation and reduces coupling between components.
 
 ### 3. Design Weaknesses and Improvements
 
-**Weakness 1: Duplication between the notes panels**
+**Weakness 1: Dashboard still has multiple responsibilities**
 
-`GeneralNotesPanel` and `MedicalNotesPanel` contain very similar logic for displaying notes, adding notes, deleting notes, validating note numbers, and handling forms.
+Although much of the original `Dashboard` has been decomposed, it still manages the cat dropdown, displays cat information, handles location and health-status updates, and coordinates all six panels.
 
-If a future requirement introduced another notes category, such as feeding notes, a third panel with substantially duplicated functionality might be needed. Similarly, changing how note deletion works would require changes in both existing panels, increasing the risk of inconsistent behaviour.
+For example, if the registry introduced additional editable attributes such as a cat's estimated age or vaccination status, `Dashboard` would need more HTML fields, event listeners, and update logic. As additional features are introduced, the class could become large again, making future changes harder to manage.
 
-**Improvement:** Introduce a configurable `NotesPanel` that accepts the relevant HTML selectors and API functions as constructor parameters. The same class could then manage different note categories without duplicating their event-handling logic.
+**Improvement:** Extract the display and editing of basic cat information into a separate `CatDetailsPanel`. This class would manage the cat's name, ID, location, health status, and any additional editable attributes. `Dashboard` would primarily coordinate the components and manage cat selection. This would improve cohesion by giving each class a more focused responsibility.
 
-**Weakness 2: Dashboard still has multiple responsibilities and depends on concrete panels**
+**Weakness 2: Refresh callbacks do not communicate failures**
 
-Although `Dashboard` has been decomposed, it still handles location and health-status updates, displays basic cat information, initializes every concrete panel, and coordinates their callbacks.
+Some panels depend on callbacks from `Dashboard` to refresh the interface after an operation. For example, `ArchiveCatPanel` invokes `refreshPicker()` and `refreshArchivePicker()` after successfully archiving a cat. However, these callbacks return `Promise<void>`.
 
-For example, adding a new editable cat attribute, such as an estimated age, would require changes to the domain model, REST API, frontend API, and `Dashboard`'s fields, event listeners, and display logic. As more attributes are introduced, `Dashboard` could become large again.
+If a subsequent request to retrieve the updated cats fails, the callback displays an error message but returns normally. `ArchiveCatPanel` cannot distinguish between a successful and failed refresh, so it may continue resetting the form and clearing the error message.
 
-**Improvement:** Extract the basic cat information and update functionality into a separate `CatDetailsPanel`. `Dashboard` would then focus primarily on coordinating components and responding to cat selection. This would localize future changes to editable cat attributes and reduce the number of responsibilities handled by `Dashboard`.
+This makes it harder to extend the application with features such as retrying failed refreshes or informing users that an operation succeeded but the displayed information could not be updated.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+**Improvement:** Change the refresh callbacks to return `Promise<Result<void, string>>` instead of `Promise<void>`. The panels could then explicitly check whether the refresh succeeded before resetting forms or clearing messages. This would make failures easier to handle consistently and preserve the distinction between a successful registry operation and a failed interface update.
