@@ -383,7 +383,6 @@ describe("User story 5 & 6 - Persistence", () => {
 		expect(response.body).to.have.property("error").that.is.a("string");
 	});
 
-
 	test("Error outcome - saved cat has invalid data", async () => {
 		const invalidData = {
 			activeCats: [
@@ -394,17 +393,15 @@ describe("User story 5 & 6 - Persistence", () => {
 					healthStatus: "healthy",
 					meds: [],
 					genNotes: [],
-					medNotes: []
-				}
+					medNotes: [],
+				},
 			],
-			archivedCats: []
+			archivedCats: [],
 		};
 
 		await writeFile(path, JSON.stringify(invalidData));
 
-		await expect(startService(path)).rejects.toThrow(
-			"Saved data contains an invalid cat"
-		);
+		await expect(startService(path)).rejects.toThrow("Saved data contains an invalid cat");
 	});
 
 	test("Error outcome - saved cat has duplicate medications", async () => {
@@ -419,28 +416,25 @@ describe("User story 5 & 6 - Persistence", () => {
 						{
 							name: "Antibiotic",
 							dosage: 2,
-							instructions: "with food"
+							instructions: "with food",
 						},
 						{
 							name: "Antibiotic",
 							dosage: 1,
-							instructions: "in the morning"
-						}
+							instructions: "in the morning",
+						},
 					],
 					genNotes: [],
-					medNotes: []
-				}
+					medNotes: [],
+				},
 			],
-			archivedCats: []
+			archivedCats: [],
 		};
 
 		await writeFile(path, JSON.stringify(invalidData));
 
-		await expect(startService(path)).rejects.toThrow(
-			"Data contains duplicate medications"
-		);
+		await expect(startService(path)).rejects.toThrow("Data contains duplicate medications");
 	});
-
 
 	test("Error outcome user story 6 - loading invalid JSON", async () => {
 		await writeFile(path, "this is not valid json");

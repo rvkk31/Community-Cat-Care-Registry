@@ -132,4 +132,16 @@ export class MedicationPanel {
 			this.catMedications.append(li);
 		}
 	}
+
+	/**
+	 * Resets and hides the medication form when the selected cat changes.
+	 *
+	 * @returns {void} clears the unfinished medication input
+	 */
+	public resetForms(): void {
+		this.addMedForm.reset();
+		this.addMedForm.hidden = true;
+		this.deleteMedForm.reset();
+		this.deleteMedForm.hidden = true;
+	}
 }

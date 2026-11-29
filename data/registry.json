@@ -8,6 +8,35 @@
       "meds": [],
       "genNotes": [],
       "medNotes": []
+    },
+    {
+      "id": "CAT-002",
+      "name": "Oyen",
+      "location": "carpark",
+      "healthStatus": "healthy",
+      "meds": [],
+      "genNotes": [],
+      "medNotes": []
+    },
+    {
+      "id": "CAT-003",
+      "name": "Mimi",
+      "location": "house",
+      "healthStatus": "monitor",
+      "meds": [
+        {
+          "name": "Antibiotic",
+          "dosage": 2,
+          "instructions": "with food"
+        }
+      ],
+      "genNotes": [
+        "2. Took her out for a walk",
+        "1. She is looking better"
+      ],
+      "medNotes": [
+        "1. Gave antibiotic in the morning"
+      ]
     }
   ],
   "archivedCats": [

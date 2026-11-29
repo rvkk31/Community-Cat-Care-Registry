@@ -80,6 +80,9 @@ export class Dashboard {
 			document,
 			this.catApi,
 			() => this.showCat(),
+			() => {
+				this.catDetails.hidden = true;
+			},
 			async (id: string): Promise<Result<void, string>> => {
 				const cats = await this.catApi.getCats();
 				if (cats.ok === false) {
@@ -103,7 +106,7 @@ export class Dashboard {
 					this.message.textContent = updatedCats.error;
 					return { ok: false, error: updatedCats.error };
 				}
-				fillPicker(this.cat, updatedCats.value); 
+				fillPicker(this.cat, updatedCats.value);
 				return { ok: true, value: undefined };
 			},
 			async (): Promise<Result<void, string>> => {
@@ -145,6 +148,16 @@ export class Dashboard {
 			fillArchivedCats(this.archivedCat, archived.value);
 		}
 		this.cat.addEventListener("change", async (): Promise<void> => {
+			this.changeLocationForm.reset();
+			this.changeLocationForm.hidden = true;
+			this.changeStatusForm.reset();
+			this.changeStatusForm.hidden = true;
+			this.medicationPanel.resetForms();
+			this.generalNotesPanel.resetForms();
+			this.medicalNotesPanel.resetForms();
+			this.archiveCatPanel.resetForms();
+
+			this.message.textContent = "";
 			await this.showCat();
 		});
 
@@ -260,7 +273,7 @@ export class Dashboard {
 		this.catDetails.hidden = false;
 		return { ok: true, value: undefined };
 	}
-}
+} 
 
 /**
  * Replaces the picker's options with one per station, in stationOptions' order. Provided, as

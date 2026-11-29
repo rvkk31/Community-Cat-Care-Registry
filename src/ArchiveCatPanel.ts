@@ -100,4 +100,14 @@ export class ArchiveCatPanel {
 			this.message.textContent = "";
 		});
 	}
+
+	/**
+	 * Resets and hides the archive form when the selected cat changes.
+	 *
+	 * @returns {void} clears the unfinished archive reason
+	 */
+	public resetForms(): void {
+		this.archiveCatForm.reset();
+		this.archiveCatForm.hidden = true;
+	}
 }

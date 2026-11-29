@@ -106,5 +106,17 @@ export class GeneralNotesPanel {
 			this.catGeneralNotes.append(li);
 		}
 	}
+
+	/**
+	 * Resets and hides the general note forms when the selected cat changes.
+	 *
+	 * @returns {void} clears unfinished general note additions and deletions
+	 */
+	public resetForms(): void {
+		this.addGenNoteForm.reset();
+		this.addGenNoteForm.hidden = true;
+
+		this.deleteGenNoteForm.reset();
+		this.deleteGenNoteForm.hidden = true;
+	}
 }
-   

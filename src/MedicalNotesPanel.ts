@@ -126,4 +126,17 @@ export class MedicalNotesPanel {
 			this.catMedicalNotes.append(li);
 		}
 	}
+
+	/**
+	 * Resets and hides the medical note forms when the selected cat changes.
+	 *
+	 * @returns {void} clears unfinished medical note additions and deletions
+	 */
+	public resetForms(): void {
+		this.addMedNoteForm.reset();
+		this.addMedNoteForm.hidden = true;
+
+		this.deleteMedNoteForm.reset();
+		this.deleteMedNoteForm.hidden = true;
+	}
 }

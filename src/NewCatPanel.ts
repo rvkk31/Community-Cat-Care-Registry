@@ -13,6 +13,7 @@ export class NewCatPanel {
 	private catApi: CatApi;
 
 	private refresh: () => Promise<Result<void, string>>;
+	private hide: () => void;
 	private refreshPicker: (id: string) => Promise<Result<void, string>>;
 	private message: HTMLElement;
 
@@ -29,6 +30,7 @@ export class NewCatPanel {
 		document: Document,
 		catApi: CatApi,
 		refresh: () => Promise<Result<void, string>>,
+		hideRestInfo: () => void,
 		refreshPicker: (id: string) => Promise<Result<void, string>>,
 	) {
 		this.addNewCat = requireElement<HTMLButtonElement>(document, "#add-cat");
@@ -42,6 +44,7 @@ export class NewCatPanel {
 		this.catApi = catApi;
 		this.refreshPicker = refreshPicker;
 		this.refresh = refresh;
+		this.hide = hideRestInfo;
 	}
 
 	/**
@@ -53,6 +56,7 @@ export class NewCatPanel {
 	 */
 	public addCat(): void {
 		this.addNewCat.addEventListener("click", (): void => {
+			this.hide();
 			this.addNewCatForm.hidden = false;
 		});
 		this.addNewCatForm.addEventListener("submit", async (event) => {
