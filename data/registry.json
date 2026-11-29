@@ -47,6 +47,15 @@
       "medNotes": [
         "1. Gave him painkiller today morning"
       ]
+    },
+    {
+      "id": "07",
+      "name": "Tomm",
+      "location": "house",
+      "healthStatus": "healthy",
+      "meds": [],
+      "genNotes": [],
+      "medNotes": []
     }
   ],
   "archivedCats": [

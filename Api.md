@@ -146,6 +146,7 @@ Returns all cats prescribed a medication with the specified name.
 * Success: 200 with an array of matching cat objects. Returns [] when no cats are prescribed that medication.
 * Errors: No defined error outcome.
 
+//User story 7 -------------------------------------------------------------------------------------------
 ### POST /cats/:id/general-notes
 
 Adds a general visit note to an existing cat.
@@ -212,6 +213,7 @@ Removes a specific medical visit note from an existing cat.
   * 404 with { "error": string } if the cat or specified note does not exist.
   * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
 
+//User story 8 -----------------------------------------------------------------------------------------
 ### POST /cats/:id/archive
 
 Archives an existing cat and records the reason for archiving.

@@ -46,8 +46,6 @@ As a new community cat caregiver who just took over responsibility for a colony 
 
 * Given a registry containing three cats, when I ask to view information about all cats currently being cared for, then I get information about all the three cats.
 
-* Given a registry containing a cat with the ID "CAT-002", when I look up "CAT-002", then I receive the information belonging to that cat.
-
 * When I create a new registry and ask to view the cats in the registry, I receive an empty collection.
 
 #### Error Criteria
