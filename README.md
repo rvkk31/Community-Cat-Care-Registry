@@ -161,15 +161,13 @@ does not delete any note
 
 #### Statement
 
-As a community cat caregiver, I want to archive the record of a cat that has permanently left the colony so that the active registry remains up to date while preserving the cat's historical information.
+As a community cat caregiver, I want to archive the record of a cat that has permanently left the colony so that the active registry remains up to date 
 
 #### Success Criteria
 
 * Given that a cat exists in the registry, when a caregiver archives its record and provides a reason, then the cat is marked as archived and removed from the active registry.
 
 * Given that a cat has been archived, when a caregiver views the active registry or searches for cats needing attention, then the archived cat is excluded from the results.
-
-* Given that a cat has been archived, when a caregiver accesses its archived record, then the cat's previous health status, medications, and care history remain available for review.
 
 #### Error Criteria
 
@@ -238,3 +236,6 @@ If a subsequent request to retrieve the updated cats fails, the callback display
 This makes it harder to extend the application with features such as retrying failed refreshes or informing users that an operation succeeded but the displayed information could not be updated.
 
 **Improvement:** Change the refresh callbacks to return `Promise<Result<void, string>>` instead of `Promise<void>`. The panels could then explicitly check whether the refresh succeeded before resetting forms or clearing messages. This would make failures easier to handle consistently and preserve the distinction between a successful registry operation and a failed interface update.
+
+## Demo Video
+https://youtu.be/8dZd7kp0GaM 

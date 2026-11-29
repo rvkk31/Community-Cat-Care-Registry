@@ -4,7 +4,7 @@
       "id": "Cat-001",
       "name": "Ash",
       "location": "carpark",
-      "healthStatus": "healthy",
+      "healthStatus": "monitor",
       "meds": [
         {
           "name": "Antibiotic",
@@ -28,6 +28,25 @@
       "meds": [],
       "genNotes": [],
       "medNotes": []
+    },
+    {
+      "id": "CAT-003",
+      "name": "Rocky",
+      "location": "carpark",
+      "healthStatus": "needs-vet",
+      "meds": [
+        {
+          "name": "PainKiller",
+          "dosage": 2,
+          "instructions": "Morning and Evening before food"
+        }
+      ],
+      "genNotes": [
+        "1. I noticed he is squinting a little"
+      ],
+      "medNotes": [
+        "1. Gave him painkiller today morning"
+      ]
     }
   ],
   "archivedCats": [

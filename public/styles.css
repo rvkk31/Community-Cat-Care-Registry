@@ -1,0 +1,790 @@
+
+/* ==========================================
+   COMMUNITY CAT CARE REGISTRY
+   COMPLETE STYLESHEET
+   ========================================== */
+
+/* ---------- COLOURS ---------- */
+
+:root {
+    --primary: #28775c;
+    --primary-dark: #1c5c46;
+    --primary-light: #e8f4ed;
+
+    --background: #f3f7f5;
+    --surface: #ffffff;
+    --surface-light: #f8fbf9;
+
+    --text: #24352f;
+    --muted: #64766d;
+    --border: #dce7e0;
+
+    --danger: #b34444;
+    --danger-dark: #8f3030;
+
+    --radius: 12px;
+    --shadow: 0 3px 14px rgba(25, 65, 45, 0.07);
+}
+
+/* ---------- GENERAL ---------- */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 30px 24px 60px;
+
+    background: var(--background);
+    color: var(--text);
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- HEADINGS ---------- */
+
+h1 {
+    margin: 0 0 22px;
+    padding: 24px 30px;
+
+    background: var(--primary-dark);
+    color: white;
+
+    border-radius: var(--radius);
+
+    font-size: 30px;
+    font-weight: 700;
+}
+
+h2 {
+    margin: 0 0 16px;
+    color: var(--primary-dark);
+    font-size: 22px;
+}
+
+h3 {
+    margin: 20px 0 12px;
+    color: var(--text);
+    font-size: 17px;
+}
+
+p {
+    margin: 0 0 12px;
+}
+
+/* ==========================================
+   DASHBOARD LAYOUT
+   ========================================== */
+
+/*
+   DESIRED LAYOUT:
+
+   Active Cats       | Filter Cats
+   ------------------|-------------
+   Cat Details       |
+   (when selected)   |
+   ------------------|
+   Archived Cats     |
+
+   When Cat Details is hidden, Archived
+   Cats moves directly under Active Cats.
+
+   Assumes the sections are separate
+   direct children of <main>.
+*/
+
+main {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.2fr)
+        minmax(280px, 1fr);
+
+    grid-template-rows:
+        max-content max-content max-content;
+
+    column-gap: 24px;
+    row-gap: 20px;
+
+    align-content: start;
+    align-items: start;
+}
+
+/* Page header occupies full width */
+main > h1,
+main > header,
+main > p {
+    grid-column: 1 / -1;
+}
+
+/* ---------- GENERAL SECTION CARDS ---------- */
+
+main > section,
+main > article,
+main > aside,
+main > div:has(#cat),
+main > div:has(#filter),
+main > div:has(#archived-cats) {
+    min-width: 0;
+    padding: 24px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+}
+
+/* ---------- ACTIVE CATS: TOP LEFT ---------- */
+
+main > section:has(#cat),
+main > div:has(#cat),
+main > aside:has(#cat) {
+    grid-column: 1;
+    grid-row: 1;
+
+    width: 100%;
+    margin: 0;
+
+    align-self: start;
+}
+
+/* ---------- FILTER CATS: TOP RIGHT ---------- */
+
+main > section:has(#filter),
+main > div:has(#filter),
+main > aside:has(#filter) {
+    grid-column: 2;
+    grid-row: 1;
+
+    width: 100%;
+    margin: 0;
+
+    align-self: start;
+
+    position: relative;
+}
+
+/* ---------- CAT DETAILS: MIDDLE LEFT ---------- */
+
+main > #cat-details,
+main > section:has(#cat-details),
+main > div:has(#cat-details) {
+    grid-column: 1;
+    grid-row: 2;
+
+    width: 100%;
+    margin: 0;
+
+    align-self: start;
+}
+
+/* ---------- ARCHIVED CATS: BOTTOM LEFT ---------- */
+
+main > section:has(#archived-cats),
+main > div:has(#archived-cats),
+main > aside:has(#archived-cats) {
+    grid-column: 1;
+    grid-row: 3;
+
+    width: 100%;
+    margin: 0;
+
+    align-self: start;
+}
+
+/*
+   When Cat Details is hidden, move Archived
+   Cats up to the second row.
+*/
+
+main:has(#cat-details[hidden])
+    > section:has(#archived-cats),
+
+main:has(#cat-details[hidden])
+    > div:has(#archived-cats),
+
+main:has(#cat-details[hidden])
+    > aside:has(#archived-cats) {
+    grid-row: 2;
+}
+
+/* ==========================================
+   ACTIVE CAT SELECTOR
+   ========================================== */
+
+#cat {
+    display: block;
+
+    width: 100%;
+    min-height: 45px;
+
+    margin: 10px 0 16px;
+
+    font-size: 15px;
+}
+
+/* ==========================================
+   CAT DETAILS
+   ========================================== */
+
+#cat-details {
+    min-width: 0;
+    padding: 24px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+}
+
+#cat-details[hidden] {
+    display: none !important;
+}
+
+#cat-details h2 {
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+/* Individual cat information */
+
+#cat-name {
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+#cat-id {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+#cat-location {
+    font-weight: 600;
+}
+
+#cat-status {
+    display: inline-block;
+
+    padding: 3px 11px;
+
+    color: var(--primary-dark);
+    background: var(--primary-light);
+
+    border-radius: 20px;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Subsections within Cat Details */
+
+#cat-details > section {
+    margin-top: 20px;
+    padding: 18px;
+
+    background: #fbfdfb;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+/* ==========================================
+   FILTER SECTION
+   ========================================== */
+
+#filter {
+    display: block;
+
+    width: 100%;
+    min-height: 45px;
+
+    margin: 10px 0 16px;
+}
+
+#filter-location,
+#filter-by-med,
+#prescribed-med {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+#location-filter,
+#medicine-filter {
+    margin-top: 12px;
+    padding: 16px;
+
+    background: var(--surface-light);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+#apply-filter {
+    margin-top: 8px;
+}
+
+/* ==========================================
+   NEW CAT REGISTRATION
+   ========================================== */
+
+#add-cat-form {
+    margin-top: 16px;
+}
+
+#new-cat-id,
+#new-cat-name,
+#new-cat-location {
+    width: 100%;
+}
+
+/* ==========================================
+   FORM STYLING
+   ========================================== */
+
+form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    margin: 16px 0;
+    padding: 18px;
+
+    background: var(--surface-light);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+label {
+    display: block;
+    margin-bottom: 4px;
+
+    color: var(--text);
+    font-weight: 600;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+
+    padding: 11px 13px;
+
+    color: var(--text);
+    background: white;
+
+    border: 1px solid #cbd8d0;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(40, 119, 92, 0.12);
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: fit-content;
+    max-width: 100%;
+
+    padding: 10px 17px;
+
+    color: white;
+    background: var(--primary);
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        transform 0.15s;
+}
+
+button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button:focus-visible {
+    outline: 3px solid #92c5ad;
+    outline-offset: 2px;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Cancel buttons */
+
+button[id^="cancel-"] {
+    color: #385348;
+    background: #e6ece8;
+}
+
+button[id^="cancel-"]:hover {
+    background: #d5e0d9;
+}
+
+/* Delete / archive buttons */
+
+button[id^="delete-"],
+button[id^="archive-"] {
+    background: var(--danger);
+}
+
+button[id^="delete-"]:hover,
+button[id^="archive-"]:hover {
+    background: var(--danger-dark);
+}
+
+/* ==========================================
+   STATUS AND LOCATION FORMS
+   ========================================== */
+
+#change-location-form,
+#change-status-form {
+    margin-top: 12px;
+}
+
+#new-location,
+#new-status {
+    width: 100%;
+}
+
+/* ==========================================
+   MEDICATIONS
+   ========================================== */
+
+#cat-medications {
+    padding-left: 0;
+    list-style: none;
+}
+
+#cat-medications li {
+    margin-bottom: 10px;
+    padding: 12px 15px;
+
+    background: #f1f7f3;
+
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+}
+
+/* ==========================================
+   GENERAL AND MEDICAL NOTES
+   ========================================== */
+
+#cat-general-notes,
+#cat-medical-notes {
+    padding-left: 0;
+    list-style: none;
+}
+
+#cat-general-notes li,
+#cat-medical-notes li {
+    margin-bottom: 10px;
+    padding: 12px 15px;
+
+    background: #f4f8f5;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    overflow-wrap: anywhere;
+}
+
+#cat-details ul li {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+
+    background: #f3f7f4;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ARCHIVED CATS
+   ========================================== */
+
+#archived-cats {
+    margin: 14px 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+#archived-cats li {
+    margin-bottom: 10px;
+    padding: 12px 15px;
+
+    background: var(--surface-light);
+
+    border: 1px solid var(--border);
+    border-left: 4px solid #93a99a;
+    border-radius: 8px;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ERROR MESSAGES
+   ========================================== */
+
+#message:not(:empty) {
+    display: block;
+
+    margin: 15px 0;
+    padding: 12px 16px;
+
+    color: #893434;
+    background: #fff0f0;
+
+    border: 1px solid #efcaca;
+    border-radius: 8px;
+
+    font-weight: 500;
+}
+
+/* ==========================================
+   LISTS
+   ========================================== */
+
+ul {
+    padding-left: 20px;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+/* ==========================================
+   FIELDSETS
+   ========================================== */
+
+fieldset {
+    min-width: 0;
+
+    margin: 15px 0;
+    padding: 18px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+legend {
+    padding: 0 8px;
+
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+/* ==========================================
+   DIVIDERS
+   ========================================== */
+
+hr {
+    margin: 24px 0;
+
+    border: none;
+    border-top: 1px solid var(--border);
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 16px 14px 40px;
+    }
+
+    h1 {
+        padding: 20px;
+        font-size: 25px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    /* Single column on smaller screens */
+    main {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    /* Active Cats first */
+    main > section:has(#cat),
+    main > div:has(#cat),
+    main > aside:has(#cat) {
+        order: 1;
+    }
+
+    /* Filter Cats second */
+    main > section:has(#filter),
+    main > div:has(#filter),
+    main > aside:has(#filter) {
+        order: 2;
+    }
+
+    /* Cat Details third */
+    main > #cat-details,
+    main > section:has(#cat-details),
+    main > div:has(#cat-details) {
+        order: 3;
+    }
+
+    /* Archived Cats fourth */
+    main > section:has(#archived-cats),
+    main > div:has(#archived-cats),
+    main > aside:has(#archived-cats) {
+        order: 4;
+    }
+
+    main > section,
+    main > article,
+    main > aside,
+    main > div,
+    #cat-details {
+        width: 100%;
+        padding: 18px;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    form {
+        padding: 14px;
+    }
+
+    form button {
+        width: 100%;
+    }
+
+    #cat-details > section {
+        padding: 15px;
+    }
+}
+
+
+/* =====================================
+   FULL-WIDTH CAT DETAILS & ARCHIVED CATS
+   ===================================== */
+
+/* Cat Information spans both columns */
+main > #cat-details,
+main > section:has(#cat-details),
+main > div:has(#cat-details) {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+/* Archived Cats spans both columns */
+main > section:has(#archived-cats),
+main > div:has(#archived-cats),
+main > aside:has(#archived-cats) {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+
+/* Error notifications */
+
+#message:empty {
+    display: none;
+}
+
+#message:not(:empty) {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 9999;
+
+    width: max-content;
+    max-width: 90%;
+
+    margin: 0;
+    padding: 14px 24px;
+
+    background: #fff0f0;
+    color: #9c2424;
+
+    border: 2px solid #d95353;
+    border-radius: 10px;
+
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+
