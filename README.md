@@ -50,7 +50,7 @@ As a new community cat caregiver who just took over responsibility for a colony 
 
 #### Error Criteria
 
-* Given a registry that does not contain a cat with the ID "CAT-999", when I try to look up "CAT-999", then the operation reports an error rather than returning a different cat.
+* Given a registry that does not contain a cat with the ID "CAT-999", when I try to look up "CAT-999", then I will not find that cat in the registry.
 
 
 ### Story 3: Update a cat's care information
@@ -182,20 +182,20 @@ The Community Cat Registry is divided into three main parts: the domain model, t
 
 **Domain Model:** The `Registry` class manages the collection of cats, including registration, retrieval, filtering, updates, and archiving. Each `Cat` stores its ID, name, location, health status, medications, and notes. The `Med` and `Notes` classes manage their respective information and validation rules. `Registry` depends on these classes to perform operations on cats.
 
-**REST API:** The server exposes HTTP endpoints that allow the frontend to retrieve and modify registry information. The route handlers interact with the domain model to perform the requested operations.
+**REST API:** The server exposes HTTP endpoints that allow the frontend to retrieve and modify registry information. The route handlers interact with the domain model to perform the requested operations. The `startService()` function restores saved cats when the server starts, while the persistence functions save changes to disk.
 
-**Frontend API:** The `CatApi` interface defines the operations available to the frontend, including `getCats()`, `getACat()`, `addACat()`, `changeSts()`, and `archiveCatById()`. The `HttpsApi` class implements this interface, using a `FetchLike` function to send HTTP requests. It also checks response data and returns `Result` objects to indicate success or failure.
+**Frontend API:** The `CatApi` interface defines the operations available to the frontend, including `getCats()`, `getACat()`, `addACat()`, `changeSts()`, and `archiveCatById()`. The `HttpsApi` class implements this interface, using a `FetchLike` function to send HTTP requests. It also validates response data and returns `Result` objects to indicate success or failure.
 
 **Frontend Components:** The `Dashboard` class coordinates the interface through its `start()` and `showCat()` methods. It creates and manages six specialized components:
 
-- `NewCatPanel` registers new cats through `addCat()`.
+- `NewCatPanel` registers new cats.
 - `MedicationPanel` manages adding, deleting, and displaying medications.
 - `GeneralNotesPanel` manages general notes.
 - `MedicalNotesPanel` manages medical notes.
 - `ArchiveCatPanel` archives cats and updates the active and archived lists.
 - `FilterPanel` filters cats by location or prescribed medication.
 
-`Dashboard` and its panels depend on the `CatApi` interface rather than directly on `HttpsApi` or `FetchLike`. The panels also receive callbacks from `Dashboard` to retrieve the selected cat's ID and refresh the interface after successful operations.
+`Dashboard` and its panels depend on the `CatApi` interface rather than directly on `HttpsApi` or `FetchLike`. The panels also receive callbacks from `Dashboard` to retrieve the selected cat's ID and refresh the interface after operations.
 
 ### 2. Design Strengths
 
@@ -225,15 +225,15 @@ For example, if the registry introduced additional editable attributes such as a
 
 **Improvement:** Extract the display and editing of basic cat information into a separate `CatDetailsPanel`. This class would manage the cat's name, ID, location, health status, and any additional editable attributes. `Dashboard` would primarily coordinate the components and manage cat selection. This would improve cohesion by giving each class a more focused responsibility.
 
-**Weakness 2: Refresh callbacks do not communicate failures**
+**Weakness 2: Duplicated restoration logic in startService**
 
-Some panels depend on callbacks from `Dashboard` to refresh the interface after an operation. For example, `ArchiveCatPanel` invokes `refreshPicker()` and `refreshArchivePicker()` after successfully archiving a cat. However, these callbacks return `Promise<void>`.
+The `startService()` function restores active and archived cats using two separate loops that contain largely identical code. Both loops recreate cats, restore their health statuses and notes, validate medications, and add medications to the registry. The main difference is that archived cats are archived again after their information has been restored.
 
-If a subsequent request to retrieve the updated cats fails, the callback displays an error message but returns normally. `ArchiveCatPanel` cannot distinguish between a successful and failed refresh, so it may continue resetting the form and clearing the error message.
+This duplication makes the persistence system harder to extend. For example, if a vaccination history field were added to `Cat`, both restoration loops would need to be updated to restore that information. Forgetting to modify one loop could cause active and archived cats to be restored differently, potentially losing information after a server restart.
 
-This makes it harder to extend the application with features such as retrying failed refreshes or informing users that an operation succeeded but the displayed information could not be updated.
+**Improvement:** Extract the shared restoration logic into a private helper function, such as `restoreCat()`, which accepts a saved cat object and a registry. The function would recreate the cat and restore its status, notes, and medications. Both loops could call this helper, with the archived-cat loop additionally calling `archiveCat()` afterward.
 
-**Improvement:** Change the refresh callbacks to return `Promise<Result<void, string>>` instead of `Promise<void>`. The panels could then explicitly check whether the refresh succeeded before resetting forms or clearing messages. This would make failures easier to handle consistently and preserve the distinction between a successful registry operation and a failed interface update.
+This would reduce duplication and make future changes to cat data easier to implement, since new fields would only need to be handled in one restoration function.
 
 ## Demo Video
 https://youtu.be/8dZd7kp0GaM 

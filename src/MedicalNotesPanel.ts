@@ -1,3 +1,4 @@
+import { Result } from "@ubccpsc/210-toolkit";
 import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
@@ -14,7 +15,7 @@ export class MedicalNotesPanel {
 
 	private catApi: CatApi;
 	private selectedId: () => string;
-	private refresh: () => Promise<void>;
+	private refresh: () => Promise<Result<void, string>>;
 	private message: HTMLElement;
 
 	/**
@@ -23,9 +24,14 @@ export class MedicalNotesPanel {
 	 * @param {Document} document the HTML document
 	 * @param {FetchLike} fetchLike the function to send requests with
 	 * @param {() => string} selectedId retrieves the currently selected cat's ID
-	 * @param {() => Promise<void>} refresh refreshes the selected cat's information
+	 * @param {() => Promise<Result<void, string>>} refresh refreshes the selected cat's information
 	 */
-	public constructor(document: Document, catApi: CatApi, selectedId: () => string, refresh: () => Promise<void>) {
+	public constructor(
+		document: Document,
+		catApi: CatApi,
+		selectedId: () => string,
+		refresh: () => Promise<Result<void, string>>,
+	) {
 		this.catMedicalNotes = requireElement<HTMLUListElement>(document, "#cat-medical-notes");
 		this.addMedNote = requireElement<HTMLButtonElement>(document, "#add-med-note");
 		this.addMedNoteForm = requireElement<HTMLFormElement>(document, "#add-med-note-form");
@@ -61,7 +67,11 @@ export class MedicalNotesPanel {
 				this.message.textContent = genNote.error;
 				return;
 			}
-			await this.refresh();
+			const refresh = await this.refresh();
+			if (refresh.ok === false) {
+				this.message.textContent = refresh.error;
+				return;
+			}
 			this.addMedNoteForm.reset();
 			this.addMedNoteForm.hidden = true;
 			this.message.textContent = "";
@@ -87,7 +97,11 @@ export class MedicalNotesPanel {
 				this.message.textContent = dGenNote.error;
 				return;
 			}
-			await this.refresh();
+			const refresh = await this.refresh();
+			if (refresh.ok === false) {
+				this.message.textContent = refresh.error;
+				return;
+			}
 			this.deleteMedNoteForm.reset();
 			this.deleteMedNoteForm.hidden = true;
 			this.message.textContent = "";

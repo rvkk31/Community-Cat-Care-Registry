@@ -1,57 +1,9 @@
 {
   "activeCats": [
     {
-      "id": "Cat-001",
+      "id": "CAT-001",
       "name": "Ash",
       "location": "carpark",
-      "healthStatus": "monitor",
-      "meds": [
-        {
-          "name": "Antibiotic",
-          "dosage": 3,
-          "instructions": "take with food"
-        }
-      ],
-      "genNotes": [
-        "2. Need to brush him",
-        "1. He ate well yesterday"
-      ],
-      "medNotes": [
-        "1. Gave him antibiotic on Monday"
-      ]
-    },
-    {
-      "id": "Cat-002",
-      "name": "Oyen",
-      "location": "House",
-      "healthStatus": "healthy",
-      "meds": [],
-      "genNotes": [],
-      "medNotes": []
-    },
-    {
-      "id": "CAT-003",
-      "name": "Rocky",
-      "location": "carpark",
-      "healthStatus": "needs-vet",
-      "meds": [
-        {
-          "name": "PainKiller",
-          "dosage": 2,
-          "instructions": "Morning and Evening before food"
-        }
-      ],
-      "genNotes": [
-        "1. I noticed he is squinting a little"
-      ],
-      "medNotes": [
-        "1. Gave him painkiller today morning"
-      ]
-    },
-    {
-      "id": "07",
-      "name": "Tomm",
-      "location": "house",
       "healthStatus": "healthy",
       "meds": [],
       "genNotes": [],
@@ -61,39 +13,15 @@
   "archivedCats": [
     {
       "cat": {
-        "id": "003",
+        "id": "CAT-001",
         "name": "Ralph",
-        "location": "Void deck",
+        "location": "void deck",
         "healthStatus": "healthy",
         "meds": [],
         "genNotes": [],
         "medNotes": []
       },
       "reason": "Adopted"
-    },
-    {
-      "cat": {
-        "id": "04",
-        "name": "Mimi",
-        "location": "House",
-        "healthStatus": "healthy",
-        "meds": [],
-        "genNotes": [],
-        "medNotes": []
-      },
-      "reason": "Adopted"
-    },
-    {
-      "cat": {
-        "id": "07",
-        "name": "Tom",
-        "location": "---",
-        "healthStatus": "healthy",
-        "meds": [],
-        "genNotes": [],
-        "medNotes": []
-      },
-      "reason": "Bye"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { Result } from "@ubccpsc/210-toolkit";
 import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
@@ -9,9 +10,9 @@ export class ArchiveCatPanel {
 
 	private catApi: CatApi;
 	private selectedId: () => string;
-	private refresh: () => Promise<void>;
-	private refreshPicker: () => Promise<void>;
-	private refreshArchivePicker: () => Promise<void>;
+	private refresh: () => Promise<Result<void, string>>;
+	private refreshPicker: () => Promise<Result<void, string>>;
+	private refreshArchivePicker: () => Promise<Result<void, string>>;
 	private message: HTMLElement;
 
 	/**
@@ -20,7 +21,7 @@ export class ArchiveCatPanel {
 	 * @param {Document} document the HTML document
 	 * @param {FetchLike} fetchLike the function to send requests with
 	 * @param {() => string} selectedId retrieves the currently selected cat's ID
-	 * @param {() => Promise<void>} refresh refreshes the selected cat's information
+	 * @param {() => Promise<Result<void, string>>} refresh refreshes the selected cat's information
 	 * @param {() => Promise<void>} refreshPicker refreshes the active cats dropdown
 	 * @param {() => Promise<void>} refreshArchivePicker refreshes the archived cats list
 	 */
@@ -28,9 +29,9 @@ export class ArchiveCatPanel {
 		document: Document,
 		catApi: CatApi,
 		selectedId: () => string,
-		refresh: () => Promise<void>,
-		refreshPicker: () => Promise<void>,
-		refreshArchivePicker: () => Promise<void>,
+		refresh: () => Promise<Result<void, string>>,
+		refreshPicker: () => Promise<Result<void, string>>,
+		refreshArchivePicker: () => Promise<Result<void, string>>,
 	) {
 		this.archiveCatButton = requireElement<HTMLButtonElement>(document, "#archive-cat");
 		this.archiveCatForm = requireElement<HTMLFormElement>(document, "#archive-cat-form");
@@ -70,13 +71,24 @@ export class ArchiveCatPanel {
 			}
 
 			// Refresh active cats
-			await this.refreshPicker();
+			const refreshPicker = await this.refreshPicker();
+			if (refreshPicker.ok === false) {
+				this.message.textContent = refreshPicker.error;
+				return;
+			}
 
 			// Refresh archived cats
-			await this.refreshArchivePicker();
+			const refreshArchivePicker = await this.refreshArchivePicker();
+			if (refreshArchivePicker.ok === false) {
+				this.message.textContent = refreshArchivePicker.error;
+				return;
+			}
 
-			await this.refresh();
-
+			const refresh = await this.refresh();
+			if (refresh.ok === false) {
+				this.message.textContent = refresh.error;
+				return;
+			}
 			this.archiveCatForm.reset();
 			this.archiveCatForm.hidden = true;
 			this.message.textContent = "";

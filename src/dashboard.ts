@@ -1,3 +1,4 @@
+import { Result } from "@ubccpsc/210-toolkit";
 import { ArchiveCatPanel } from "./ArchiveCatPanel";
 import { type ArchivedCat, CatApi, type CatSummary, type FetchLike } from "./client/api";
 import { requireElement } from "./dom";
@@ -5,7 +6,7 @@ import { FilterPanel } from "./FilterPanel";
 import { GeneralNotesPanel } from "./GeneralNotesPanel";
 import { MedicalNotesPanel } from "./MedicalNotesPanel";
 import { MedicationPanel } from "./MedicationPanel";
-import { NewCatPanel } from "./NewCatPanel"; 
+import { NewCatPanel } from "./NewCatPanel";
 
 export class Dashboard {
 	private cat: HTMLSelectElement;
@@ -79,15 +80,16 @@ export class Dashboard {
 			document,
 			this.catApi,
 			() => this.showCat(),
-			async (id: string): Promise<void> => {
+			async (id: string): Promise<Result<void, string>> => {
 				const cats = await this.catApi.getCats();
 				if (cats.ok === false) {
 					this.message.textContent = cats.error;
-					return;
+					return { ok: false, error: cats.error };
 				}
 
 				fillPicker(this.cat, cats.value);
 				this.cat.value = id;
+				return { ok: true, value: undefined };
 			},
 		);
 		this.archiveCatPanel = new ArchiveCatPanel(
@@ -95,21 +97,23 @@ export class Dashboard {
 			this.catApi,
 			() => this.cat.value,
 			() => this.showCat(),
-			async () => {
+			async (): Promise<Result<void, string>> => {
 				const updatedCats = await this.catApi.getCats();
 				if (updatedCats.ok === false) {
 					this.message.textContent = updatedCats.error;
-					return;
+					return { ok: false, error: updatedCats.error };
 				}
-				fillPicker(this.cat, updatedCats.value);
+				fillPicker(this.cat, updatedCats.value); 
+				return { ok: true, value: undefined };
 			},
-			async () => {
+			async (): Promise<Result<void, string>> => {
 				const archivedCats = await this.catApi.getArchivedCats();
 				if (archivedCats.ok === false) {
 					this.message.textContent = archivedCats.error;
-					return;
+					return { ok: false, error: archivedCats.error };
 				}
 				fillArchivedCats(this.archivedCat, archivedCats.value);
+				return { ok: true, value: undefined };
 			},
 		);
 		this.filterPanel = new FilterPanel(document, this.catApi, (summaries: CatSummary[]) => {
@@ -218,26 +222,26 @@ export class Dashboard {
 	 * @returns {Promise<void>} settles once the cat's information is displayed
 	 * or an error is encountered
 	 */
-	public async showCat(): Promise<void> {
+	public async showCat(): Promise<Result<void, string>> {
 		const id = this.cat.value;
 		if (id === "") {
 			this.catDetails.hidden = true;
-			return;
+			return { ok: true, value: undefined };
 		}
 		const cat = await this.catApi.getACat(id);
 		if (cat.ok === false) {
 			this.message.textContent = cat.error;
-			return;
+			return { ok: false, error: cat.error };
 		}
 		const genNotes = await this.catApi.getGenNotes(id);
 		if (genNotes.ok === false) {
 			this.message.textContent = genNotes.error;
-			return;
+			return { ok: false, error: genNotes.error };
 		}
 		const medNotes = await this.catApi.getMedNotes(id);
 		if (medNotes.ok === false) {
 			this.message.textContent = medNotes.error;
-			return;
+			return { ok: false, error: medNotes.error };
 		}
 		this.catName.textContent = cat.value.name;
 		this.catId.textContent = cat.value.id;
@@ -254,6 +258,7 @@ export class Dashboard {
 		this.medicalNotesPanel.display(medNotes.value);
 
 		this.catDetails.hidden = false;
+		return { ok: true, value: undefined };
 	}
 }
 
@@ -299,4 +304,3 @@ export function fillArchivedCats(list: HTMLUListElement, cats: ArchivedCat[]): v
 		list.append(li);
 	}
 }
-

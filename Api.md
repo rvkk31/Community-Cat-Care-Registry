@@ -129,14 +129,14 @@ Removes the named medication from an existing cat.
     * 404 with { "error": string } if the cat or the named medication does not exist.
     * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
 
-### GET /cats/attention
+### GET /cats/search/attention
 
 Returns cats at a specified location whose health status is "monitor" or "needs-vet".
 
-* Query Parameters: location (required query), a non-empty string. Example: GET /cats/attention?location=carpark.
+* Query Parameters: location (required query), a non-empty string. Example: GET /cats/search/attention?location=carpark.
 * Success: 200 with an array of cat objects matching both the location and health-status conditions. Returns [] when no cats match.
 * Errors:
-    * 400 with { "error": "location cannot be empty" } when location is missing or empty, e.g. GET /cats/attention?location=.
+    * 400 with { "error": "location cannot be empty" } when location is missing or empty, e.g. GET /cats/search/attention?location=.
 
 ### GET /meds/:med/cats
 
@@ -226,7 +226,7 @@ Archives an existing cat and records the reason for archiving.
   * 404 with { "error": string } if the cat does not exist in the active registry or has already been archived.
   * 500 with { "error": string } if saving the updated registry fails (or another unexpected server error occurs).
 
-### GET /cats/archived
+### GET /cats/archive/list
 
 Returns all archived cats along with their reasons for archiving.
 

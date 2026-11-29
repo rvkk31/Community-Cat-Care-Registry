@@ -1,3 +1,4 @@
+import { Result } from "@ubccpsc/210-toolkit";
 import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
@@ -11,8 +12,8 @@ export class NewCatPanel {
 
 	private catApi: CatApi;
 
-	private refresh: () => Promise<void>;
-	private refreshPicker: (id: string) => Promise<void>;
+	private refresh: () => Promise<Result<void, string>>;
+	private refreshPicker: (id: string) => Promise<Result<void, string>>;
 	private message: HTMLElement;
 
 	/**
@@ -21,14 +22,14 @@ export class NewCatPanel {
 	 * @param {Document} document the HTML document
 	 * @param {FetchLike} fetchLike the function to send requests with
 	 * @param {() => Promise<void>} refresh displays the newly added cat's information
-	 * @param {(id: string) => Promise<void>} refreshPicker refreshes the cat dropdown
+	 * @param {(id: string) => Promise<Result<void, string>>} refreshPicker refreshes the cat dropdown
 	 * and selects the newly added cat
 	 */
 	public constructor(
 		document: Document,
 		catApi: CatApi,
-		refresh: () => Promise<void>,
-		refreshPicker: (id: string) => Promise<void>,
+		refresh: () => Promise<Result<void, string>>,
+		refreshPicker: (id: string) => Promise<Result<void, string>>,
 	) {
 		this.addNewCat = requireElement<HTMLButtonElement>(document, "#add-cat");
 		this.addNewCatForm = requireElement<HTMLFormElement>(document, "#add-cat-form");
@@ -64,8 +65,16 @@ export class NewCatPanel {
 				this.message.textContent = newCat.error;
 				return;
 			}
-			await this.refreshPicker(id);
-			await this.refresh();
+			const refreshPicker = await this.refreshPicker(id);
+			if (refreshPicker.ok === false) {
+				this.message.textContent = refreshPicker.error;
+				return;
+			}
+			const refresh = await this.refresh();
+			if (refresh.ok === false) {
+				this.message.textContent = refresh.error;
+				return;
+			}
 			this.addNewCatForm.reset();
 			this.addNewCatForm.hidden = true;
 			this.message.textContent = "";

@@ -259,7 +259,7 @@ describe("User story 4", () => {
 		service.registry.addCat("CAT-003", "Mimi", "carpark");
 		service.registry.changeStatus("CAT-001", "monitor");
 		service.registry.changeStatus("CAT-002", "needs-vet");
-		const response = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+		const response = await dispatch(routes, service, "GET", "/cats/search/attention?location=carpark", undefined);
 
 		expect(response.status).to.equal(200);
 		expect(response.body).to.have.length(2);
@@ -270,7 +270,7 @@ describe("User story 4", () => {
 		service.registry.addCat("CAT-001", "Ash", "carpark");
 		service.registry.addCat("CAT-002", "Oyen", "carpark");
 		service.registry.addCat("CAT-003", "Mimi", "carpark");
-		const response = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+		const response = await dispatch(routes, service, "GET", "/cats/search/attention?location=carpark", undefined);
 
 		expect(response.status).to.equal(200);
 		expect(response.body).to.deep.equal([]);
@@ -284,7 +284,7 @@ describe("User story 4", () => {
 		service.registry.changeStatus("CAT-001", "monitor");
 		service.registry.changeStatus("CAT-002", "needs-vet");
 		service.registry.changeStatus("CAT-003", "needs-vet");
-		const response = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+		const response = await dispatch(routes, service, "GET", "/cats/search/attention?location=carpark", undefined);
 
 		expect(response.status).to.equal(200);
 		expect(response.body).to.have.length(3);
@@ -295,13 +295,13 @@ describe("User story 4", () => {
 		service.registry.addCat("CAT-001", "Ash", "carpark");
 		service.registry.addCat("CAT-002", "Oyen", "carpark");
 		service.registry.addCat("CAT-003", "Mimi", "carpark");
-		const response1 = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+		const response1 = await dispatch(routes, service, "GET", "/cats/search/attention?location=carpark", undefined);
 
 		expect(response1.status).to.equal(200);
 		expect(response1.body).to.have.length(0);
 
 		service.registry.changeStatus("CAT-001", "monitor");
-		const response2 = await dispatch(routes, service, "GET", "/cats/attention?location=carpark", undefined);
+		const response2 = await dispatch(routes, service, "GET", "/cats/search/attention?location=carpark", undefined);
 
 		expect(response2.status).to.equal(200);
 		expect(response2.body).to.have.length(1);
@@ -311,7 +311,7 @@ describe("User story 4", () => {
 		const service: AppService = { registry: new Registry(), path: path };
 		service.registry.addCat("CAT-001", "Ash", "carpark");
 		service.registry.changeStatus("CAT-001", "monitor");
-		const response = await dispatch(routes, service, "GET", "/cats/attention?location=", undefined);
+		const response = await dispatch(routes, service, "GET", "/cats/search/attention?location=", undefined);
 
 		expect(response.status).to.equal(400);
 		expect(response.body).to.have.property("error").that.is.a("string");
@@ -383,63 +383,64 @@ describe("User story 5 & 6 - Persistence", () => {
 		expect(response.body).to.have.property("error").that.is.a("string");
 	});
 
+
 	test("Error outcome - saved cat has invalid data", async () => {
-		const invalidData = [
-			{
-				id: "CAT-001",
-				name: "",
-				location: "Carpark",
-				healthStatus: "healthy",
-				meds: [],
-			},
-		];
+		const invalidData = {
+			activeCats: [
+				{
+					id: "CAT-001",
+					name: "",
+					location: "Carpark",
+					healthStatus: "healthy",
+					meds: [],
+					genNotes: [],
+					medNotes: []
+				}
+			],
+			archivedCats: []
+		};
+
 		await writeFile(path, JSON.stringify(invalidData));
 
-		let threw = false;
-
-		try {
-			await startService(path);
-		} catch {
-			threw = true;
-		}
-
-		expect(threw).to.equal(true);
+		await expect(startService(path)).rejects.toThrow(
+			"Saved data contains an invalid cat"
+		);
 	});
 
 	test("Error outcome - saved cat has duplicate medications", async () => {
-		const invalidData = [
-			{
-				id: "CAT-001",
-				name: "Ash",
-				location: "Carpark",
-				healthStatus: "monitor",
-				meds: [
-					{
-						name: "Antibiotic",
-						dosage: 2,
-						instructions: "with food",
-					},
-					{
-						name: "Antibiotic",
-						dosage: 1,
-						instructions: "in the morning",
-					},
-				],
-			},
-		];
+		const invalidData = {
+			activeCats: [
+				{
+					id: "CAT-001",
+					name: "Ash",
+					location: "Carpark",
+					healthStatus: "monitor",
+					meds: [
+						{
+							name: "Antibiotic",
+							dosage: 2,
+							instructions: "with food"
+						},
+						{
+							name: "Antibiotic",
+							dosage: 1,
+							instructions: "in the morning"
+						}
+					],
+					genNotes: [],
+					medNotes: []
+				}
+			],
+			archivedCats: []
+		};
 
 		await writeFile(path, JSON.stringify(invalidData));
 
-		let threw = false;
-
-		try {
-			await startService(path);
-		} catch {
-			threw = true;
-		}
-
-		expect(threw).to.equal(true);
+		await expect(startService(path)).rejects.toThrow(
+			"Data contains duplicate medications"
+		);
 	});
+
 
 	test("Error outcome user story 6 - loading invalid JSON", async () => {
 		await writeFile(path, "this is not valid json");
@@ -616,6 +617,24 @@ describe("User story 7 - Caregiver Visit Notes", () => {
 		expect(service.registry.showGenNotes("CAT-001")).to.deep.equal(["1. Fed the cat"]);
 	});
 
+	test("Error - viewing general notes for nonexistent cat", async () => {
+		const service: AppService = { registry: new Registry(), path };
+
+		const response = await dispatch(routes, service, "GET", "/cats/CAT-099/general-notes", undefined);
+
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+	});
+
+	test("Error - viewing medical notes for nonexistent cat", async () => {
+		const service: AppService = { registry: new Registry(), path };
+
+		const response = await dispatch(routes, service, "GET", "/cats/CAT-099/medical-notes", undefined);
+
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+	});
+
 	test("Success outcome - general and medical notes persist after restarting", async () => {
 		const service: AppService = { registry: new Registry(), path: path };
 		service.registry.addCat("CAT-001", "Ash", "carpark");
@@ -682,7 +701,7 @@ describe("User story 8 - Archiving Cats", () => {
 		await dispatch(routes, service, "POST", "/cats/CAT-001/archive", "Adopted");
 		await dispatch(routes, service, "POST", "/cats/CAT-002/archive", "Relocated");
 
-		const response = await dispatch(routes, service, "GET", "/cats/archived", undefined);
+		const response = await dispatch(routes, service, "GET", "/cats/archive/list", undefined);
 
 		expect(response.status).to.equal(200);
 		expect(response.body).to.deep.equal([
@@ -694,7 +713,7 @@ describe("User story 8 - Archiving Cats", () => {
 	test("Success outcome 4 - viewing an empty archive", async () => {
 		const service: AppService = { registry: new Registry(), path: path };
 
-		const response = await dispatch(routes, service, "GET", "/cats/archived", undefined);
+		const response = await dispatch(routes, service, "GET", "/cats/archive/list", undefined);
 
 		expect(response.status).to.equal(200);
 		expect(response.body).to.deep.equal([]);
@@ -784,7 +803,7 @@ describe("User story 8 - Archiving Cats", () => {
 
 		const restarted = await startService(path);
 
-		const archiveResponse = await dispatch(routes, restarted, "GET", "/cats/archived", undefined);
+		const archiveResponse = await dispatch(routes, restarted, "GET", "/cats/archive/list", undefined);
 
 		expect(archiveResponse.status).to.equal(200);
 		expect(archiveResponse.body).to.have.length(1);

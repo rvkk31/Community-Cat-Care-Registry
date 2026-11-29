@@ -29,8 +29,8 @@ import type { AppService } from "./service";
 export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "GET", pattern: "/cats", handler: getAllCats },
-	{ method: "GET", pattern: "/cats/attention", handler: catsNeedingAttention },
-	{ method: "GET", pattern: "/cats/archived", handler: getArchivedCats },
+	{ method: "GET", pattern: "/cats/search/attention", handler: catsNeedingAttention },
+	{ method: "GET", pattern: "/cats/archive/list", handler: getArchivedCats },
 	{ method: "GET", pattern: "/cats/:id", handler: getCat },
 	{ method: "POST", pattern: "/cats", handler: addCat },
 	{ method: "PUT", pattern: "/cats/:id/status", handler: changeStatus },

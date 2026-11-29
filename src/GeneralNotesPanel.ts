@@ -1,3 +1,4 @@
+import { Result } from "@ubccpsc/210-toolkit";
 import { CatApi } from "./client/api";
 import { requireElement } from "./dom";
 
@@ -14,10 +15,15 @@ export class GeneralNotesPanel {
 
 	private catApi: CatApi;
 	private selectedId: () => string;
-	private refresh: () => Promise<void>;
+	private refresh: () => Promise<Result<void, string>>;
 	private message: HTMLElement;
 
-	public constructor(document: Document, catApi: CatApi, selectedId: () => string, refresh: () => Promise<void>) {
+	public constructor(
+		document: Document,
+		catApi: CatApi,
+		selectedId: () => string,
+		refresh: () => Promise<Result<void, string>>,
+	) {
 		this.catGeneralNotes = requireElement<HTMLUListElement>(document, "#cat-general-notes");
 		this.addGenNote = requireElement<HTMLButtonElement>(document, "#add-gen-note");
 		this.addGenNoteForm = requireElement<HTMLFormElement>(document, "#add-gen-note-form");
@@ -47,7 +53,11 @@ export class GeneralNotesPanel {
 				this.message.textContent = genNote.error;
 				return;
 			}
-			await this.refresh();
+			const refresh = await this.refresh();
+			if (refresh.ok === false) {
+				this.message.textContent = refresh.error;
+				return;
+			}
 			this.addGenNoteForm.reset();
 			this.addGenNoteForm.hidden = true;
 			this.message.textContent = "";
@@ -73,7 +83,11 @@ export class GeneralNotesPanel {
 				this.message.textContent = dGenNote.error;
 				return;
 			}
-			await this.refresh();
+			const refresh = await this.refresh();
+			if (refresh.ok === false) {
+				this.message.textContent = refresh.error;
+				return;
+			}
 			this.deleteGenNoteForm.reset();
 			this.deleteGenNoteForm.hidden = true;
 			this.message.textContent = "";
@@ -93,3 +107,4 @@ export class GeneralNotesPanel {
 		}
 	}
 }
+   

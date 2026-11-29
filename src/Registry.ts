@@ -6,7 +6,7 @@ import { Med } from "./Med";
  * to the registry.
  *
  * INVARIANTS:
- * - No two cats in the registry have the same id
+ * - No two active cats in the registry have the same id
  * - Every Cat in registry Satisfies the invariants for Cat
  * - Every Med in Cat satisfies the invariants for Med
  */
