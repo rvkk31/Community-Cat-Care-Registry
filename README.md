@@ -36,7 +36,7 @@ As a community cat caregiver, I want to compile information about the cats I tak
 * Given a cat with an empty id, name, or location, when I try to add the cat to the registry, then the operation reports an error and the registry remains unchanged.
 
 
-### Story 2: View registered cats
+### Story 2: View the registered cats
 
 #### Statement
 

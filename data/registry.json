@@ -17,6 +17,15 @@
       "meds": [],
       "genNotes": [],
       "medNotes": []
+    },
+    {
+      "id": "CAT-009",
+      "name": "Tommy",
+      "location": "House",
+      "healthStatus": "healthy",
+      "meds": [],
+      "genNotes": [],
+      "medNotes": []
     }
   ],
   "archivedCats": [
